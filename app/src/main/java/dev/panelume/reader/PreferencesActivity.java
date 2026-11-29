@@ -92,10 +92,14 @@ public final class PreferencesActivity extends PanelumeActivity {
             Ui.add(page, Ui.title(this, getString(R.string.open_metrics_title), 26), Ui.FILL, Ui.WRAP);
             Ui.gap(page, 8);
             Ui.add(page, Ui.label(this, getString(R.string.open_metrics_detail), 13, Ui.MUTED), Ui.FILL, Ui.WRAP);
-            for (int type = 0; type < 3; type++) {
+            for (int type = 0; type <= OpenMetrics.NETWORK_RENDER; type++) {
                 Ui.gap(page, 8);
                 Ui.add(page, Ui.label(this, OpenMetrics.label(this, type), 14, Ui.TEXT), Ui.FILL, Ui.WRAP);
             }
+            Ui.gap(page, 8);
+            Ui.add(page, Ui.label(this,getString(R.string.open_metrics_phases),13,Ui.MUTED),Ui.FILL,Ui.WRAP);
+            Ui.gap(page, 8);
+            Ui.add(page, Ui.button(this,getString(R.string.open_metrics_share),false,this::shareOpeningMetrics),Ui.FILL,Ui.WRAP);
             Ui.gap(page, 25);
             Ui.add(page, Ui.title(this, getString(R.string.available_sources), 26), Ui.FILL, Ui.WRAP);
             Ui.gap(page, 10);
@@ -115,6 +119,12 @@ public final class PreferencesActivity extends PanelumeActivity {
             Ui.add(root, footer, Ui.FILL, Ui.WRAP);
         }
         if (animate) Ui.enter(page, 9, 0);
+    }
+
+    private void shareOpeningMetrics() {
+        Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(Intent.EXTRA_TEXT,OpenMetrics.report(this));
+        startActivity(Intent.createChooser(share,getString(R.string.open_metrics_share)));
     }
 
     private void languageOptions(LinearLayout page) {

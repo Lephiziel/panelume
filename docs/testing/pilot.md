@@ -82,3 +82,8 @@ Install only the original-certificate-signed candidate over 0.3.6. On Wi-Fi with
 ## Cross-version runtime and offline recovery (candidate)
 
 The runtime workflow now targets API 28 and 35. A new native test creates valid CBZ images, records progress, verifies active-reader protection, evicts a catalogue archive without deleting history, restores a portable ZIP into a fresh isolated database, rejects re-download with a changed page count, then registers a matching-layout replacement and renders it. Local imported chapters must remain available. Synthetic downloads do not test live sources, and the isolated database is not a signed APK upgrade. Inspect both emulator jobs before recording a pass.
+
+
+## Opening-speed phase report (candidate)
+
+Settings offers Share speed report with build, Android API and the last/median/count of up to 20 successful samples for local, cached, online total, online wait and online reader phases. The latter two partition successful online opening at reader onCreate; wait is not pure transfer time and includes queue/polling/navigation. No title, source, URL, history or device identifier is exported. Old hard-coded 0.3.6 samples are ignored; collect fresh samples. Compare fixed network and comparable chapters, record failed attempts separately, and do not infer streaming benefit from successful samples alone.

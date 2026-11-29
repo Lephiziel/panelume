@@ -253,4 +253,8 @@
     <string name="prepare_next_detail">Near the end of reading, try downloading one following catalogue chapter if the queue is idle. Uses the series download network setting and may use storage and data. Off by default; existing downloads can be cancelled in Downloads.</string>
     <string name="next_saved_chapter">Next saved chapter</string>
     <string name="next_open_catalogue">Open chapter list</string>
+    <string name="open_metrics_wait">Online: wait before reader</string>
+    <string name="open_metrics_render">Online: reader to first panel</string>
+    <string name="open_metrics_phases">Online wait includes queue, download and catalogue polling; reader time includes initialization and rendering. Only successful openings count. Sharing is optional and includes only aggregate timings, build and Android API.</string>
+    <string name="open_metrics_share">Share speed report</string>
 </resources>

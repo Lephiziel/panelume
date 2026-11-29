@@ -108,10 +108,14 @@ Panelume is an ad-free Android reader for manhwa, manga, manhua, webtoons and co
 - Fix next-chapter preparation/navigation and duplicate Atsumaru chapter numbers following the OnePlus 10 Pro report (10/11 manual scenarios passed on 0.3.6).
 - Preserve existing chapter identity where possible; no destructive migration. Both build and emulator workflows passed for the fix PR; candidate release checks, signing and physical retest remain pending. Latest published preview remains 0.3.6; stable remains 0.2.9.
 
-## Cross-version runtime recovery — candidate
+## Cross-version runtime recovery — merged
 
 - Extend emulator coverage to Android 9 and Android 15, using generated real CBZ archives for eviction, portable restore and same-layout re-download. Verify changed page counts are refused without losing history, and local imports remain protected.
-- Both emulator runs must pass; physical-device clean-install and signed-upgrade validation remain open.
+- Four native tests passed on each of Android 9 and Android 15 in [CI](https://github.com/Lephiziel/panelume/actions/runs/46125984894). Physical-device clean-install and signed-upgrade validation remain open.
+
+## Opening-speed instrumentation — candidate
+
+- Scope timing windows by installed versionCode/versionName; separate total online wait from reader initialization/rendering, and allow voluntary sharing of anonymous aggregate measurements. No streaming implementation or speedup claim without comparable pilot data.
 
 ## Priorities
 

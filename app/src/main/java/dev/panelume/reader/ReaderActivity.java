@@ -34,6 +34,7 @@ public final class ReaderActivity extends PanelumeActivity implements ReaderCanv
     private static final String REQUESTED_AT = "requested_at";
     private static final String NETWORK_OPEN = "network_open";
     private long requestedAt;
+    private long readerStarted;
     private boolean networkOpen;
     private boolean timingRecorded;
 
@@ -104,6 +105,7 @@ public final class ReaderActivity extends PanelumeActivity implements ReaderCanv
 
     @Override
     protected void onCreate(Bundle state) {
+        readerStarted = android.os.SystemClock.elapsedRealtime();
         super.onCreate(state);
         db = ShelfDb.get(this);
         chapter = db.acquireReader(getIntent().getLongExtra(CHAPTER, -1));
@@ -328,8 +330,9 @@ public final class ReaderActivity extends PanelumeActivity implements ReaderCanv
         lastPanelRendered = atEnd && allRendered;
         if (!timingRecorded && anyRendered && resumed && hasWindowFocus()) {
             timingRecorded = true;
-            OpenMetrics.record(this, networkOpen ? OpenMetrics.NETWORK
-                : chapter.provider.isEmpty() ? OpenMetrics.LOCAL : OpenMetrics.CACHED, requestedAt);
+            if (networkOpen) OpenMetrics.recordNetwork(this,requestedAt,readerStarted,
+                android.os.SystemClock.elapsedRealtime());
+            else OpenMetrics.record(this,chapter.provider.isEmpty() ? OpenMetrics.LOCAL : OpenMetrics.CACHED,requestedAt);
         }
         if (!opened && anyRendered) {
             db.opened(chapter.id);
