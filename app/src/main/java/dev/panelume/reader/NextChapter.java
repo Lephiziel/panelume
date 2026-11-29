@@ -27,7 +27,7 @@ final class NextChapter {
         if (current==null || current.isEmpty()) return null;
         int found=-1;
         for (int i=0;i<feed.size();i++) {
-            if (current.equals(feed.get(i).id)) {
+            if (feed.get(i).release(current)!=null) {
                 if (found>=0) return null;
                 found=i;
             }
@@ -37,7 +37,7 @@ final class NextChapter {
         CatalogSource.Episode next=feed.get(found+1);
         if (next.id.isEmpty()) return null;
         int matches=0;
-        for (CatalogSource.Episode episode:feed) if (next.id.equals(episode.id)) matches++;
+        for (CatalogSource.Episode episode:feed) if (episode.release(next.id)!=null) matches++;
         return matches==1?new Successor(next):null;
     }
     static final class Successor {

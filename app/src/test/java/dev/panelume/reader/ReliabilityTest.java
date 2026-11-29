@@ -130,6 +130,10 @@ public final class ReliabilityTest {
         assertFalse(NextChapter.sameNumber("1","2"));
         List<CatalogSource.Episode> unnamed=source.chapterList(body,"demo");
         assertEquals("g2",unnamed.get(0).release("demo/zz").credit);
+        assertEquals("demo/bb",NextChapter.after(unnamed,"demo/zz").episode.id);
+        assertNull(NextChapter.after(Arrays.asList(unnamed.get(0),unnamed.get(0),unnamed.get(1)),"demo/zz"));
+        CatalogSource.Episode ambiguous=unnamed.get(2).withAlternatives(Arrays.asList(unnamed.get(2),unnamed.get(1)));
+        assertNull(NextChapter.after(Arrays.asList(unnamed.get(0),unnamed.get(1),ambiguous),"demo/zz"));
     }
 
     @Test public void archiveRejectsRestrictedMetadata() throws Exception {

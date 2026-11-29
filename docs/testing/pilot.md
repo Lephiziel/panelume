@@ -97,3 +97,5 @@ While the reader is open, prepare a successor if enabled. Verify end-of-chapter 
 ## Atsumaru translation picker (candidate)
 
 Open a title with multiple releases of the same chapter number. Verify one row per number, the available translations in the picker, distinct release IDs and availability, and explicit retry via a different translation without deleting old progress. Check chapter 3 of My Life as a Loser 2 separately; record exact team/release and error if it fails. Test automatic next chapter with two teams and offline navigation with both versions already saved. Names may fall back to group IDs. No live success claim yet.
+
+Also verify successor lookup when the current exact release is an alternative rather than the displayed representative; ambiguous identities must not trigger navigation.
