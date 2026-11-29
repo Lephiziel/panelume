@@ -20,3 +20,7 @@ CI uses an ephemeral debug key. A green build is not permission to publish its d
 5. Publish only verified artifacts with the exact source tag and preview status until the physical-device gates pass. Verify the published artifact hashes and certificate after download. Do not update README release links before publication.
 
 The verifier checks compatibility, not source provenance; provenance is established by the reviewed main commit, CI artifact and input checksum. It cannot replace an original-key signature or a physical signed upgrade test. If the key or publication access is unavailable, stop at a candidate. Never upload the debug or unsigned APK as an installable release.
+
+## Restricted signing environments
+
+The CI job also exports the pinned build-tools 35.0.0 Linux x64 signing and verification executables and their checksums as a short-lived Actions artifact, separate from the APK. No private keys, passwords, or credentials are included. Use only a trusted successful workflow from this repository; verify the tool checksums before executing locally. The signing environment needs Java and compatible Linux system libraries. Do not fetch a signing executable from an unverified mirror.
