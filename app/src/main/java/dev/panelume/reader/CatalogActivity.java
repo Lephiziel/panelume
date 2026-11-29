@@ -101,6 +101,10 @@ public final class CatalogActivity extends PanelumeActivity {
         // recreate() saves the activity fields; keep the incoming request there,
         // rather than restoring an empty request over the new Intent.
         readRequest(incoming);
+        // Stop the old title's callbacks before onResume or a pending feed
+        // response can consume the new title's request during recreation.
+        closed=true;
+        main.removeCallbacks(heartbeat);
         recreate();
     }
 
