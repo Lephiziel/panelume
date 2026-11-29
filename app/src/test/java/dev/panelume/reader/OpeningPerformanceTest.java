@@ -50,6 +50,23 @@ public final class OpeningPerformanceTest {
         assertTrue(Double.isNaN(OpenMetrics.median(new long[0])));
     }
 
+    @Test public void openingMetricsIgnoreOldVersionAndSplitNetworkTiming() {
+        Context c=RuntimeEnvironment.getApplication();
+        android.content.SharedPreferences prefs=c.getSharedPreferences("panelume_open_metrics",Context.MODE_PRIVATE);
+        prefs.edit().clear().putString("samples_036_2","777").commit();
+        assertNotNull(OpenMetrics.scope(c));
+        assertEquals(c.getString(R.string.open_metrics_empty,c.getString(R.string.open_metrics_network)),OpenMetrics.label(c,OpenMetrics.NETWORK));
+        OpenMetrics.recordNetwork(c,100,900,1100);
+        OpenMetrics.recordNetwork(c,100,99,1100);
+        OpenMetrics.recordNetwork(c,100,900,800);
+        String report=OpenMetrics.report(c);
+        assertTrue(report.contains("network_total: n=1 last_ms=1000 median_ms=1000.0"));
+        assertTrue(report.contains("network_wait: n=1 last_ms=800 median_ms=800.0"));
+        assertTrue(report.contains("network_reader: n=1 last_ms=200 median_ms=200.0"));
+        assertFalse(report.contains("777"));
+        assertEquals("777",prefs.getString("samples_036_2",""));
+    }
+
     @Test public void openingMetricsKeepBoundedSeparateWindows() {
         Context c=RuntimeEnvironment.getApplication();
         c.getSharedPreferences("panelume_open_metrics",Context.MODE_PRIVATE).edit().clear().commit();
