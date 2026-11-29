@@ -97,7 +97,7 @@ public final class ReaderActivity extends PanelumeActivity implements ReaderCanv
         ShelfDb.Chapter stored = shelf.chapter(chapter);
         if (stored != null && !stored.available(shelf.root) && !stored.provider.isEmpty()) {
             CatalogSource.Title title = new CatalogQueue(shelf).title(stored.seriesId);
-            if (title != null) return CatalogActivity.redownload(context,title,stored.catalogId,restart);
+            if (title != null) return CatalogActivity.redownload(context,title,stored.catalogId,restart,requestedAt);
         }
         return new Intent(context, ReaderActivity.class).putExtra(CHAPTER, chapter).putExtra(RESTART, restart)
             .putExtra(REQUESTED_AT, requestedAt).putExtra(NETWORK_OPEN, networkOpen);
@@ -350,7 +350,7 @@ public final class ReaderActivity extends PanelumeActivity implements ReaderCanv
     }
 
     private boolean wantsLookup() {
-        return wantsPreparation() || (completed && atEnd);
+        return NextChapter.wantsLookup(wantsPreparation(),atEnd,currentViewportRendered);
     }
 
     private void maybePrepare() {
@@ -451,7 +451,10 @@ public final class ReaderActivity extends PanelumeActivity implements ReaderCanv
     private void applyEndVisibility() {
         if (destroyed) return;
         endCard.setVisibility(atEnd ? View.VISIBLE : View.GONE);
-        if (atEnd) Ui.enter(endCard, 10, 0);
+        if (atEnd) {
+            updateEndCard();
+            Ui.enter(endCard, 10, 0);
+        }
         applyChrome(false);
     }
 

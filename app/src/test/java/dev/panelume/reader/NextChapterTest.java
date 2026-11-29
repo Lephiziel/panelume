@@ -42,6 +42,33 @@ public final class NextChapterTest {
         assertTrue(NextChapter.readyToPrepare(75,true));
         assertTrue(NextChapter.readyToPrepare(100,true));
     }
+    @Test public void endLookupDoesNotRequireCompletionOrEnableDownloads() {
+        assertTrue(NextChapter.wantsLookup(false,true,true));
+        assertFalse(NextChapter.wantsLookup(false,true,false));
+        assertFalse(NextChapter.wantsLookup(false,false,true));
+        assertTrue(NextChapter.wantsLookup(true,false,true));
+        assertFalse(NextChapter.canPrepare(100,true,false,true));
+    }
+    @Test public void requestedChapterHandoffUsesOnlyExactAvailableArchive() throws Exception {
+        Context c=RuntimeEnvironment.getApplication();
+        try(TestShelf fixture=new TestShelf(c)) {
+            CatalogQueue q=new CatalogQueue(fixture.shelf);
+            long id=save(fixture.shelf,q,ep("1",false));
+            ShelfDb.Chapter saved=fixture.shelf.chapter(id);
+            java.util.Map<String,ShelfDb.Chapter> map=Collections.singletonMap("1",saved);
+            assertSame(saved,CatalogActivity.readyRequested(map,"1",fixture.shelf.root));
+            assertNull(CatalogActivity.readyRequested(map,"2",fixture.shelf.root));
+            assertNull(CatalogActivity.readyRequested(map,"",fixture.shelf.root));
+            fixture.shelf.evict(id);
+            assertNull(CatalogActivity.readyRequested(map,"1",fixture.shelf.root));
+            android.content.Intent request=CatalogActivity.redownload(c,TITLE,"1",true,123L);
+            assertEquals("1",request.getStringExtra("requested_episode"));
+            assertTrue(request.getBooleanExtra("requested_restart",false));
+            assertEquals(123L,request.getLongExtra("requested_since",0));
+            assertTrue((request.getFlags() & android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP)!=0);
+            assertTrue((request.getFlags() & android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)!=0);
+        }
+    }
     @Test public void optInDefaultsOff() {
         Context c=RuntimeEnvironment.getApplication();
         c.getSharedPreferences("panelume_preferences",Context.MODE_PRIVATE).edit().remove("prepare_next").commit();

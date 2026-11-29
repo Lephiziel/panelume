@@ -48,6 +48,7 @@ public final class CatalogActivity extends PanelumeActivity {
     private String awaiting = "";
     private String requestedEpisode = "";
     private boolean requestedRestart;
+    private long requestedSince;
     private boolean awaitingRestart;
     private long awaitingSince;
     private String stateKey = "";
@@ -69,7 +70,24 @@ public final class CatalogActivity extends PanelumeActivity {
     }
 
     static Intent redownload(Context context, CatalogSource.Title title, String episode, boolean restart) {
-        return intent(context,title).putExtra("requested_episode",episode).putExtra("requested_restart",restart);
+        return redownload(context,title,episode,restart,android.os.SystemClock.elapsedRealtime());
+    }
+
+    static Intent redownload(Context context, CatalogSource.Title title, String episode, boolean restart,long since) {
+        return chapterListIntent(context,title).putExtra("requested_episode",episode)
+            .putExtra("requested_restart",restart).putExtra("requested_since",since);
+    }
+
+    private void readRequest(Intent incoming) {
+        requestedEpisode=value(incoming,"requested_episode");
+        requestedRestart=incoming.getBooleanExtra("requested_restart",false);
+        requestedSince=incoming.getLongExtra("requested_since",0L);
+    }
+
+    static ShelfDb.Chapter readyRequested(Map<String,ShelfDb.Chapter> saved,String id,java.io.File root) {
+        if(id.isEmpty()) return null;
+        ShelfDb.Chapter chapter=saved.get(id);
+        return chapter!=null && chapter.available(root)?chapter:null;
     }
 
     @Override protected void onNewIntent(Intent incoming) {
@@ -80,8 +98,9 @@ public final class CatalogActivity extends PanelumeActivity {
         awaiting="";
         awaitingSince=0L;
         awaitingRestart=false;
-        requestedEpisode="";
-        requestedRestart=false;
+        // recreate() saves the activity fields; keep the incoming request there,
+        // rather than restoring an empty request over the new Intent.
+        readRequest(incoming);
         recreate();
     }
 
@@ -104,9 +123,9 @@ public final class CatalogActivity extends PanelumeActivity {
             awaitingRestart = state.getBoolean("awaiting_restart");
             requestedEpisode = state.getString("requested_episode","");
             requestedRestart = state.getBoolean("requested_restart");
+            requestedSince = state.getLong("requested_since",0L);
         } else {
-            requestedEpisode = value(intent,"requested_episode");
-            requestedRestart = intent.getBooleanExtra("requested_restart",false);
+            readRequest(intent);
         }
         build();
         load();
@@ -270,13 +289,26 @@ public final class CatalogActivity extends PanelumeActivity {
             updateHeader();
             rows.notifyDataSetChanged();
         }
+        if (resumed && !requestedEpisode.isEmpty()) {
+            ShelfDb.Chapter ready=readyRequested(saved,requestedEpisode,shelf.root);
+            if (ready!=null) {
+                boolean restart=requestedRestart;
+                long since=requestedSince;
+                requestedEpisode="";
+                awaiting="";
+                updateHeader();
+                startActivity(ReaderActivity.intent(this,ready.id,restart,since,true));
+                return;
+            }
+        }
         if (resumed && feedLoaded && !requestedEpisode.isEmpty()) {
             String id = requestedEpisode;
             boolean restart = requestedRestart;
+            long since=requestedSince;
             requestedEpisode = "";
             for (CatalogSource.Episode episode : episodes) {
                 if (episode.id.equals(id) && !episode.external) {
-                    open(episode,restart);
+                    open(episode,restart,since);
                     return;
                 }
             }
@@ -380,9 +412,18 @@ public final class CatalogActivity extends PanelumeActivity {
     }
 
     private void open(CatalogSource.Episode episode, boolean restart) {
+        open(episode,restart,0L);
+    }
+
+    private void open(CatalogSource.Episode episode, boolean restart,long since) {
         ShelfDb.Chapter stored = saved.get(episode.id);
         if (stored != null && stored.available(shelf.root)) {
-            startActivity(ReaderActivity.intent(this, stored.id, restart));
+            // Explicitly opening another saved chapter must not leave a stale
+            // automatic-open request armed; queued jobs are not cancelled.
+            awaiting="";
+            requestedEpisode="";
+            if(since>0) startActivity(ReaderActivity.intent(this,stored.id,restart,since,true));
+            else startActivity(ReaderActivity.intent(this, stored.id, restart));
             return;
         }
         if (!feedLoaded) {
@@ -398,7 +439,7 @@ public final class CatalogActivity extends PanelumeActivity {
         }
         awaiting = episode.id;
         awaitingRestart = restart;
-        awaitingSince = android.os.SystemClock.elapsedRealtime();
+        awaitingSince = since>0 ? since : android.os.SystemClock.elapsedRealtime();
         localId = queue.enqueue(title, Collections.singletonList(episode), false);
         DownloadService.begin(this, false);
         refresh(true);
@@ -452,6 +493,7 @@ public final class CatalogActivity extends PanelumeActivity {
         state.putBoolean("awaiting_restart", awaitingRestart);
         state.putString("requested_episode", requestedEpisode);
         state.putBoolean("requested_restart", requestedRestart);
+        state.putLong("requested_since",requestedSince);
     }
 
     private final class Rows extends BaseAdapter {
