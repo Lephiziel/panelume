@@ -1,11 +1,13 @@
 # Changelog
 
-## 0.3.7 (candidate; not yet released)
+## 0.3.7 (preview)
 
 - Fix opt-in next-chapter preparation to use visible scroll progress and re-arm cooldown after pause/resume. Resolve next-chapter navigation independently of bulk-download preferences.
 - Collapse duplicate Atsumaru chapter numbers, preferring explicit, saved and queued release identities. Existing archives and reading progress are not deleted or migrated.
 - Add persistent queue and cancelled registration tests plus native Android 15 CBZ/PDF rendering and backup restore checks.
-- No database or application ID change. Physical retest and original-key release signing remain pending.
+- Extend native runtime tests to Android 9 and Android 15, including eviction and portable restore.
+- Add version-scoped opening speed diagnostics, split online waiting and rendering, and optional aggregate sharing.
+- No database or application ID change. [Signed preview release](https://github.com/Lephiziel/panelume/releases/tag/v0.3.7) published after build and API 28/35 runtime CI passed. Original certificate, APK v2/v3 and published SHA-256 verified; physical retest remains pending.
 
 ## 0.3.6 (preview)
 
