@@ -93,13 +93,62 @@ final class AtsumaruSource implements CatalogSource {
         return chapterList(http.text(url, "application/json", this::apiHost), title.id, preferredIds);
     }
 
+    @Override public List<Episode> displayEpisodes(Title title,List<String> preferredIds) throws IOException {
+        if (!title.id.matches(ID)) throw new Fault(R.string.bad_url);
+        String url=API+"/manga/allChapters?mangaId="+Uri.encode(title.id);
+        String body=http.text(url,"application/json",this::apiHost);
+        List<Episode> feed=chapterList(body,title.id,preferredIds);
+        boolean needsNames=false;
+        for(Episode row:feed) for(Episode release:row.releases())
+            if(!release.scanGroup.isEmpty() && release.credit.equals(release.scanGroup)) needsNames=true;
+        if(!needsNames) return feed;
+        try {
+            String html=http.text(WEB+"/manga/"+title.id,"text/html",this::apiHost);
+            return chapterList(body,title.id,preferredIds,scanlatorNames(html));
+        } catch(IOException | RuntimeException unavailable) {
+            // The chapter feed remains usable; unnamed groups retain their public ID.
+            return feed;
+        }
+    }
+
+    static Map<String,String> scanlatorNames(String html) {
+        Map<String,String> names=new LinkedHashMap<>();
+        java.util.regex.Matcher m=java.util.regex.Pattern.compile("\"scanlators\"\\s*:\\s*").matcher(html);
+        while(m.find()) {
+            try {
+                Object value=new org.json.JSONTokener(html.substring(m.end())).nextValue();
+                if(value instanceof JSONArray) addNames(names,(JSONArray)value);
+            } catch(JSONException ignored) { }
+            if(!names.isEmpty()) break;
+        }
+        return names;
+    }
+
+    private static void addNames(Map<String,String> names,JSONArray groups) {
+        if(groups==null) return;
+        for(int i=0;i<groups.length();i++) {
+            JSONObject group=groups.optJSONObject(i);
+            if(group==null) continue;
+            String id=group.optString("id","").trim();
+            String name=group.optString("name","").trim();
+            if(!id.isEmpty()&&!name.isEmpty()&&name.length()<=200) names.put(id,name);
+        }
+    }
+
     List<Episode> chapterList(String body, String mangaId) throws IOException {
         return chapterList(body, mangaId, Collections.emptyList());
     }
 
     List<Episode> chapterList(String body, String mangaId, List<String> preferredIds) throws IOException {
+        return chapterList(body,mangaId,preferredIds,Collections.emptyMap());
+    }
+
+    List<Episode> chapterList(String body,String mangaId,List<String> preferredIds,Map<String,String> extraNames) throws IOException {
         try {
-            JSONArray chapters = new JSONObject(body).getJSONArray("chapters");
+            JSONObject root=new JSONObject(body);
+            JSONArray chapters = root.getJSONArray("chapters");
+            Map<String,String> names=new LinkedHashMap<>(extraNames);
+            addNames(names,root.optJSONArray("scanlators"));
             Map<String, Episode> result = new LinkedHashMap<>();
             for (int i = 0; i < chapters.length(); i++) {
                 JSONObject chapter = chapters.getJSONObject(i);
@@ -115,8 +164,12 @@ final class AtsumaruSource implements CatalogSource {
                 String name = chapter.optString("title", "").trim();
                 if (name.isEmpty()) name = "Chapter " + number;
                 String key = mangaId + "/" + chapterId;
+                String scan=chapter.isNull("scanId")?"":chapter.optString("scanId","").trim();
+                JSONObject group=chapter.optJSONObject("scanlator");
+                String credit=group==null?"":group.optString("name","").trim();
+                if(credit.isEmpty()) credit=names.getOrDefault(scan,scan);
                 result.putIfAbsent(key, new Episode(key, number, name,
-                    WEB + "/read/" + mangaId + "/" + chapterId, "", false));
+                    WEB + "/read/" + mangaId + "/" + chapterId, credit, false,scan));
             }
             List<Episode> ordered = new ArrayList<>(result.values());
             ordered.sort(Comparator.comparing((Episode episode) -> new BigDecimal(episode.number))
@@ -126,14 +179,26 @@ final class AtsumaruSource implements CatalogSource {
             // saved or queued ID so an upgrade does not abandon existing reading state.
             Map<String, Integer> rank = new LinkedHashMap<>();
             for (String id : preferredIds) rank.putIfAbsent(id, rank.size());
-            Map<String, Episode> byNumber = new LinkedHashMap<>();
-            for (Episode episode : ordered) {
-                Episode previous = byNumber.get(episode.number);
-                if (previous == null || rank.getOrDefault(episode.id, Integer.MAX_VALUE)
-                        < rank.getOrDefault(previous.id, Integer.MAX_VALUE))
-                    byNumber.put(episode.number, episode);
+            Map<String,List<Episode>> byNumber=new LinkedHashMap<>();
+            for(Episode episode:ordered)
+                byNumber.computeIfAbsent(episode.number,n->new ArrayList<>()).add(episode);
+            String preferredGroup="";
+            if(!preferredIds.isEmpty()) {
+                Episode current=result.get(preferredIds.get(0));
+                if(current!=null) preferredGroup=current.scanGroup;
             }
-            return new ArrayList<>(byNumber.values());
+            List<Episode> feed=new ArrayList<>();
+            for(List<Episode> releases:byNumber.values()) {
+                Episode chosen=releases.get(0);
+                for(Episode release:releases) {
+                    int r=rank.getOrDefault(release.id,Integer.MAX_VALUE);
+                    int c=rank.getOrDefault(chosen.id,Integer.MAX_VALUE);
+                    if(r<c || (r==c&&!preferredGroup.isEmpty()&&preferredGroup.equals(release.scanGroup)
+                            &&!preferredGroup.equals(chosen.scanGroup))) chosen=release;
+                }
+                feed.add(chosen.withAlternatives(releases));
+            }
+            return feed;
         } catch (JSONException e) {
             throw new Fault(R.string.source_error);
         }

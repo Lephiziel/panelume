@@ -126,6 +126,11 @@ Panelume is an ad-free Android reader for manhwa, manga, manhua, webtoons and co
 - Reuse the catalogue screen for explicit successor requests and preserve the incoming request through recreation. Open the exact already-downloaded chapter without waiting for a live feed; never substitute another chapter. Resolve navigation at the visible end before completion, independently of automatic download permission.
 - Include catalogue waiting in redirected online opening samples; no speedup claimed without pilot results. Regression checks and physical navigation retest pending.
 
+## Atsumaru translation choices — candidate
+
+- Retain all distinct release IDs in one numbered chapter row and offer an explicit translation picker with team name (or public group ID if unavailable) and per-release availability. Prefer the current team for subsequent chapters when no existing release identity takes priority. Never overwrite another release's bookmarks or archive. Bulk download uses one representative per number; per-title persistent team selection is future work.
+- Investigate [My Life as a Loser 2 chapter 3](https://github.com/Lephiziel/panelume/issues/34) separately; live failure cause and retest are outstanding.
+
 ## Priorities
 
 | Stage | What readers can expect us to work on |

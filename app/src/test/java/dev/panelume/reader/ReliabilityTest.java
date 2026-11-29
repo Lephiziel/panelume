@@ -110,6 +110,32 @@ public final class ReliabilityTest {
         assertEquals("demo/dd",NextChapter.after(preferred,"demo/cc").episode.id);
     }
 
+    @Test public void atsumaruRetainsAlternativeReleasesAndFollowsCurrentGroup() throws Exception {
+        AtsumaruSource source=new AtsumaruSource(new FixtureHttp());
+        String body="{\"chapters\":[{\"id\":\"aa\",\"number\":1,\"scanId\":\"g1\"},"
+            +"{\"id\":\"zz\",\"number\":\"1.0\",\"scanId\":\"g2\"},"
+            +"{\"id\":\"bb\",\"number\":2,\"scanId\":\"g1\"},"
+            +"{\"id\":\"yy\",\"number\":2,\"scanId\":\"g2\"},"
+            +"{\"id\":\"cc\",\"number\":3,\"scanId\":\"g1\"}]}";
+        java.util.Map<String,String> names=AtsumaruSource.scanlatorNames("<script>data={\"scanlators\":[{\"id\":\"g1\",\"name\":\"Team One\"},{\"id\":\"g2\",\"name\":\"Team Two\"}]}</script>");
+        List<CatalogSource.Episode> feed=source.chapterList(body,"demo",Collections.singletonList("demo/zz"),names);
+        assertEquals(3,feed.size());
+        assertEquals(2,feed.get(0).releases().size());
+        assertEquals("Team One",feed.get(0).release("demo/aa").credit);
+        assertEquals("Team Two",feed.get(0).credit);
+        assertEquals("demo/yy",NextChapter.after(feed,"demo/zz").episode.id);
+        assertEquals("demo/cc",NextChapter.after(feed,"demo/yy").episode.id);
+        assertNull(feed.get(0).release("demo/bb"));
+        assertTrue(NextChapter.sameNumber("1","1.0"));
+        assertFalse(NextChapter.sameNumber("1","2"));
+        List<CatalogSource.Episode> unnamed=source.chapterList(body,"demo");
+        assertEquals("g2",unnamed.get(0).release("demo/zz").credit);
+        assertEquals("demo/bb",NextChapter.after(unnamed,"demo/zz").episode.id);
+        assertNull(NextChapter.after(Arrays.asList(unnamed.get(0),unnamed.get(0),unnamed.get(1)),"demo/zz"));
+        CatalogSource.Episode ambiguous=unnamed.get(2).withAlternatives(Arrays.asList(unnamed.get(2),unnamed.get(1)));
+        assertNull(NextChapter.after(Arrays.asList(unnamed.get(0),unnamed.get(1),ambiguous),"demo/zz"));
+    }
+
     @Test public void archiveRejectsRestrictedMetadata() throws Exception {
         FixtureHttp http = new FixtureHttp().add("https://archive.org/metadata/demo",
             "{\"metadata\":{\"rights\":\"public domain\",\"imagecount\":2}}");

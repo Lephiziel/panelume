@@ -259,4 +259,7 @@
     <string name="open_metrics_render">Онлайн: от читалки до первой панели</string>
     <string name="open_metrics_phases">Ожидание включает очередь, скачивание и проверку каталога; время читалки — запуск и отрисовку. Только успешные открытия. Отчёт отправляется по желанию и содержит только сводные замеры, сборку и API Android.</string>
     <string name="open_metrics_share">Поделиться отчётом скорости</string>
+    <string name="translation_choose">Выбрать перевод</string>
+    <string name="translation_unknown">Неизвестная команда</string>
+    <string name="translation_count">Переводов: %1$d</string>
 </resources>
