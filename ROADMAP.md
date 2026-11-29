@@ -121,6 +121,11 @@ Panelume is an ad-free Android reader for manhwa, manga, manhua, webtoons and co
 
 - Separate unsigned release input from CI debug APK; record checked-out source SHA and input checksum. Reject any public APK with a non-original signing certificate or mismatched package/version. Original-key signing and preview publication succeeded for 0.3.7; the published APK digest matches the locally signed APK. Physical signed-upgrade validation remains open. Portable Java signer export is now available from CI.
 
+## Next-chapter handoff — candidate
+
+- Reuse the catalogue screen for explicit successor requests and preserve the incoming request through recreation. Open the exact already-downloaded chapter without waiting for a live feed; never substitute another chapter. Resolve navigation at the visible end before completion, independently of automatic download permission.
+- Include catalogue waiting in redirected online opening samples; no speedup claimed without pilot results. Regression checks and physical navigation retest pending.
+
 ## Priorities
 
 | Stage | What readers can expect us to work on |

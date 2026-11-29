@@ -87,3 +87,8 @@ The runtime workflow now targets API 28 and 35. A new native test creates valid 
 ## Opening-speed phase report (candidate)
 
 Settings offers Share speed report with build, Android API and the last/median/count of up to 20 successful samples for local, cached, online total, online wait and online reader phases. The latter two partition successful online opening at reader onCreate; wait is not pure transfer time and includes queue/polling/navigation. No title, source, URL, history or device identifier is exported. Old hard-coded 0.3.6 samples are ignored; collect fresh samples. Compare fixed network and comparable chapters, record failed attempts separately, and do not infer streaming benefit from successful samples alone.
+
+
+## Next-chapter handoff (candidate)
+
+While the reader is open, prepare a successor if enabled. Verify end-of-chapter navigation when preparation completes during the handoff, including an offline catalogue with an already available exact archive, and repeated use of the chapter list/next chapter. A missing archive must still resolve the requested exact ID from a successful feed; no implicit skip or retry. Confirm Back returns to the catalogue rather than stacking readers. Repeat with preparation disabled: visible-end lookup may occur, but no speculative download. Redirected opening measurements now include time before catalogue resolution.

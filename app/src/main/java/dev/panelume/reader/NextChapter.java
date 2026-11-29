@@ -13,6 +13,11 @@ final class NextChapter {
     static boolean readyToPrepare(int percent,boolean anyRendered) {
         return anyRendered && percent>=THRESHOLD;
     }
+    // Resolve navigation at the visible end even before completion is recorded.
+    // Download permission remains a separate opt-in gate.
+    static boolean wantsLookup(boolean preparation,boolean atEnd,boolean rendered) {
+        return preparation || (atEnd && rendered);
+    }
     static Successor after(List<CatalogSource.Episode> feed,String current) {
         if (current==null || current.isEmpty()) return null;
         int found=-1;
