@@ -78,18 +78,17 @@ jobs:
           set -euo pipefail
           sdk="$ANDROID_HOME/build-tools/35.0.0"
           mkdir -p out/signing-tools
-          cp "$sdk/lib/apksigner.jar" "$sdk/aapt2" "$sdk/zipalign" out/signing-tools/
+          cp "$sdk/lib/apksigner.jar" out/signing-tools/
           java -jar out/signing-tools/apksigner.jar version
-          out/signing-tools/aapt2 version
-          out/signing-tools/zipalign -c -p 4 out/release-input/Panelume-unsigned.apk
+          java -jar out/signing-tools/apksigner.jar verify --verbose out/Panelume-0.3.7.apk
           (
             cd out/signing-tools
-            sha256sum apksigner.jar aapt2 zipalign > SHA256SUMS.txt
+            sha256sum apksigner.jar > SHA256SUMS.txt
           )
       - name: Upload offline signing tools (no keys)
         uses: actions/upload-artifact@v4
         with:
-          name: panelume-offline-signing-tools-linux-x64
+          name: panelume-offline-apksigner-35.0.0
           path: out/signing-tools/
           if-no-files-found: error
           retention-days: 7
