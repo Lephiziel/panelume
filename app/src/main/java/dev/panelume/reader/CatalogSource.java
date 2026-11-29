@@ -15,6 +15,9 @@ interface CatalogSource {
     default List<Episode> episodes(Title title, List<String> preferredIds) throws IOException {
         return episodes(title);
     }
+    default List<Episode> displayEpisodes(Title title,List<String> preferredIds) throws IOException {
+        return episodes(title,preferredIds);
+    }
     List<String> pages(Episode episode) throws IOException;
     boolean accepts(String host);
     boolean imageHost(String host);
@@ -70,14 +73,40 @@ interface CatalogSource {
         final String url;
         final String credit;
         final boolean external;
+        final String scanGroup;
+        final List<Episode> alternatives;
 
         Episode(String id, String number, String name, String url, String credit, boolean external) {
+            this(id,number,name,url,credit,external,"",Collections.emptyList());
+        }
+
+        Episode(String id,String number,String name,String url,String credit,boolean external,String scanGroup) {
+            this(id,number,name,url,credit,external,scanGroup,Collections.emptyList());
+        }
+
+        private Episode(String id,String number,String name,String url,String credit,boolean external,
+                        String scanGroup,List<Episode> alternatives) {
             this.id = id;
             this.number = number;
             this.name = name;
             this.url = url;
             this.credit = credit;
             this.external = external;
+            this.scanGroup=scanGroup;
+            this.alternatives=Collections.unmodifiableList(new ArrayList<>(alternatives));
+        }
+
+        Episode withAlternatives(List<Episode> releases) {
+            return new Episode(id,number,name,url,credit,external,scanGroup,releases);
+        }
+
+        List<Episode> releases() {
+            return alternatives.isEmpty()?Collections.singletonList(this):alternatives;
+        }
+
+        Episode release(String exactId) {
+            for(Episode release:releases()) if(release.id.equals(exactId)) return release;
+            return null;
         }
     }
 }

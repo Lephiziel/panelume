@@ -564,6 +564,10 @@ public final class ReaderActivity extends PanelumeActivity implements ReaderCanv
     private ShelfDb.Chapter nextSaved() {
         if (successor==null) {
             ShelfDb.Chapter next=db.next(chapter);
+            // Alternate Atsumaru releases are not subsequent chapter numbers.
+            if(catalogTitle!=null && "atsumaru".equals(catalogTitle.provider)) {
+                while(next!=null && NextChapter.sameNumber(chapter.number,next.number)) next=db.next(next);
+            }
             return next!=null && next.available(db.root) ? next : null;
         }
         if (successor.episode==null || successor.episode.external) return null;

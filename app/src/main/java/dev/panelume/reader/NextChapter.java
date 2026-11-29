@@ -18,6 +18,11 @@ final class NextChapter {
     static boolean wantsLookup(boolean preparation,boolean atEnd,boolean rendered) {
         return preparation || (atEnd && rendered);
     }
+    static boolean sameNumber(String a,String b) {
+        if(a.isEmpty()||b.isEmpty()) return false;
+        try {return new java.math.BigDecimal(a).compareTo(new java.math.BigDecimal(b))==0;}
+        catch(NumberFormatException invalid) {return false;}
+    }
     static Successor after(List<CatalogSource.Episode> feed,String current) {
         if (current==null || current.isEmpty()) return null;
         int found=-1;

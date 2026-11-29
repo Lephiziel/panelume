@@ -158,7 +158,7 @@ public final class CatalogActivity extends PanelumeActivity {
         list.setAdapter(rows);
         list.setOnItemClickListener((parent, view, position, id) -> {
             int index = position - list.getHeaderViewsCount();
-            if (index >= 0 && index < episodes.size()) open(episodes.get(index));
+            if (index >= 0 && index < episodes.size()) chooseRelease(episodes.get(index));
         });
         root.addView(list, new LinearLayout.LayoutParams(Ui.FILL, 0, 1));
         Ui.enter(list, 8, 0);
@@ -242,7 +242,7 @@ public final class CatalogActivity extends PanelumeActivity {
             List<CatalogSource.Episode> found;
             String error = "";
             try {
-                found = source.episodes(title, preferred);
+                found = source.displayEpisodes(title, preferred);
             } catch (IOException | RuntimeException e) {
                 error = Fault.describe(this, e, R.string.source_error);
                 found = Collections.emptyList();
@@ -310,8 +310,10 @@ public final class CatalogActivity extends PanelumeActivity {
             boolean restart = requestedRestart;
             long since=requestedSince;
             requestedEpisode = "";
-            for (CatalogSource.Episode episode : episodes) {
-                if (episode.id.equals(id) && !episode.external) {
+            for (CatalogSource.Episode row : episodes) {
+                CatalogSource.Episode episode=row.release(id);
+                if (episode!=null && !episode.external) {
+                    selectRelease(row,episode);
                     open(episode,restart,since);
                     return;
                 }
@@ -333,7 +335,10 @@ public final class CatalogActivity extends PanelumeActivity {
     }
 
     private CatalogSource.Episode awaitingEpisode() {
-        for (CatalogSource.Episode episode : episodes) if (episode.id.equals(awaiting)) return episode;
+        for (CatalogSource.Episode row : episodes) {
+            CatalogSource.Episode episode=row.release(awaiting);
+            if(episode!=null) return episode;
+        }
         CatalogQueue.Job job = jobs.get(awaiting);
         return job == null ? null : job.episode;
     }
@@ -409,6 +414,40 @@ public final class CatalogActivity extends PanelumeActivity {
         notice.setText(state);
         notice.setVisibility(state.isEmpty() ? View.GONE : View.VISIBLE);
         retry.setVisibility(problem.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    private void selectRelease(CatalogSource.Episode row,CatalogSource.Episode release) {
+        int index=episodes.indexOf(row);
+        if(index>=0) {
+            episodes.set(index,release.withAlternatives(row.releases()));
+            rows.notifyDataSetChanged();
+            updateHeader();
+        }
+    }
+
+    private void chooseRelease(CatalogSource.Episode row) {
+        List<CatalogSource.Episode> releases=row.releases();
+        if(releases.size()==1) {open(row);return;}
+        CharSequence[] labels=new CharSequence[releases.size()];
+        for(int i=0;i<releases.size();i++) {
+            CatalogSource.Episode release=releases.get(i);
+            ShelfDb.Chapter chapter=saved.get(release.id);
+            CatalogQueue.Job job=jobs.get(release.id);
+            String group=release.credit.isEmpty()?getString(R.string.translation_unknown):release.credit;
+            String status=chapter!=null&&chapter.available(shelf.root)
+                ?getString(chapter.done?R.string.read:R.string.offline_available)
+                :job!=null?DownloadStatus.label(this,job):"";
+            // Include the distinct release ID even when two uploads share a group.
+            labels[i]=group+" · "+release.id.substring(release.id.lastIndexOf('/')+1)
+                +(status.isEmpty()?"":"\n"+status);
+        }
+        new android.app.AlertDialog.Builder(this)
+            .setTitle(getString(R.string.translation_choose))
+            .setItems(labels,(dialog,index)->{
+                CatalogSource.Episode release=releases.get(index);
+                selectRelease(row,release);
+                open(release);
+            }).setNegativeButton(R.string.cancel,null).show();
     }
 
     private void open(CatalogSource.Episode episode) {
@@ -530,6 +569,8 @@ public final class CatalogActivity extends PanelumeActivity {
                     : stored != null ? getString(R.string.offline_redownload) : "";
             if (stored != null && !ready && stored.done) status += " · " + getString(R.string.read);
             if (!episode.credit.isEmpty()) status += (status.isEmpty() ? "" : " · ") + episode.credit;
+            if(episode.releases().size()>1) status+=(status.isEmpty()?"":" · ")
+                +getString(R.string.translation_count,episode.releases().size());
             if (!status.isEmpty()) Ui.add(text, Ui.label(CatalogActivity.this, status, 12,
                 stored != null && stored.done ? Ui.MINT : Ui.MUTED), Ui.FILL, Ui.WRAP);
             Ui.weighted(row, text);

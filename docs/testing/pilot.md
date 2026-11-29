@@ -92,3 +92,8 @@ Settings offers Share speed report with build, Android API and the last/median/c
 ## Next-chapter handoff (candidate)
 
 While the reader is open, prepare a successor if enabled. Verify end-of-chapter navigation when preparation completes during the handoff, including an offline catalogue with an already available exact archive, and repeated use of the chapter list/next chapter. A missing archive must still resolve the requested exact ID from a successful feed; no implicit skip or retry. Confirm Back returns to the catalogue rather than stacking readers. Repeat with preparation disabled: visible-end lookup may occur, but no speculative download. Redirected opening measurements now include time before catalogue resolution.
+
+
+## Atsumaru translation picker (candidate)
+
+Open a title with multiple releases of the same chapter number. Verify one row per number, the available translations in the picker, distinct release IDs and availability, and explicit retry via a different translation without deleting old progress. Check chapter 3 of My Life as a Loser 2 separately; record exact team/release and error if it fails. Test automatic next chapter with two teams and offline navigation with both versions already saved. Names may fall back to group IDs. No live success claim yet.
