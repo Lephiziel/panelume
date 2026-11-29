@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+release_input=false
+if [[ $# == 1 && "$1" == "--ci-release-input" ]]; then
+    release_input=true
+elif [[ $# != 0 ]]; then
+    echo "Usage: $0 [--ci-release-input]" >&2
+    exit 2
+fi
 
 sdk=${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}
 if [[ -z "$sdk" ]]; then
@@ -59,5 +66,10 @@ fi
 "$build_tools/apksigner" sign --ks "$keystore" --ks-key-alias androiddebugkey \
     --ks-pass pass:android --key-pass pass:android --out "$work/Panelume-0.3.7.apk" "$work/aligned.apk"
 "$build_tools/apksigner" verify "$work/Panelume-0.3.7.apk"
+if [[ "$release_input" == true ]]; then
+    # Separate, explicitly non-installable input for offline signing.
+    mkdir -p "$out/release-input"
+    cp "$work/aligned.apk" "$out/release-input/Panelume-unsigned.apk"
+fi
 mv "$work/Panelume-0.3.7.apk" "$out/"
 printf '%s\n' "$out/Panelume-0.3.7.apk"

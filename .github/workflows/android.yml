@@ -38,11 +38,38 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       - name: Build and verify APK
-        run: ./tools/build-apk.sh
-      - name: Upload APK for release signing
+        run: ./tools/build-apk.sh --ci-release-input
+      - name: Check release input and reject non-release signatures
+        run: |
+          set -euo pipefail
+          sdk="$ANDROID_HOME/build-tools/35.0.0"
+          if "$sdk/apksigner" verify out/release-input/Panelume-unsigned.apk; then
+            echo "Signing input must be unsigned" >&2
+            exit 1
+          fi
+          "$sdk/zipalign" -c -p 4 out/release-input/Panelume-unsigned.apk
+          "$sdk/aapt2" dump badging out/release-input/Panelume-unsigned.apk | grep "^package: name='dev.panelume.reader.next' versionCode='23' versionName='0.3.7'"
+          if bash tools/verify-release-apk.sh out/Panelume-0.3.7.apk 23 0.3.7 > out/rejection.log 2>&1; then
+            echo "Debug APK incorrectly accepted as a release" >&2
+            exit 1
+          fi
+          grep -F 'Unexpected signing certificate' out/rejection.log
+          (
+            cd out/release-input
+            printf '%s\n' "$(git rev-parse HEAD)" > SOURCE_COMMIT.txt
+            sha256sum Panelume-unsigned.apk > SHA256SUMS.txt
+          )
+      - name: Upload debug APK (not a public release)
         uses: actions/upload-artifact@v4
         with:
           name: panelume-0.3.7-ci-apk
           path: out/Panelume-0.3.7.apk
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload unsigned release signing input
+        uses: actions/upload-artifact@v4
+        with:
+          name: panelume-unsigned-release-input-${{ github.sha }}
+          path: out/release-input/
           if-no-files-found: error
           retention-days: 7
