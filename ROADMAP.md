@@ -103,10 +103,10 @@ Panelume is an ad-free Android reader for manhwa, manga, manhua, webtoons and co
 - Add an API 35 emulator workflow and instrumented regression tests for real CBZ/PDF rendering, portable library restore, damaged archive rejection, and bookmark/statistics persistence. No release version or production database changes.
 - Three native runtime tests passed on API 35 in [CI](https://github.com/Lephiziel/panelume/actions/runs/46121440214). Queue recovery and cancellation coverage merged. Physical-device and signed-upgrade validation remain separate.
 
-## 0.3.7 candidate — device QA fixes
+## 0.3.7 preview — device QA fixes
 
 - Fix next-chapter preparation/navigation and duplicate Atsumaru chapter numbers following the OnePlus 10 Pro report (10/11 manual scenarios passed on 0.3.6).
-- Preserve existing chapter identity where possible; no destructive migration. Both build and emulator workflows passed for the fix PR; candidate release checks, signing and physical retest remain pending. Latest published preview remains 0.3.6; stable remains 0.2.9.
+- Preserve existing chapter identity where possible; no destructive migration. [Signed preview](https://github.com/Lephiziel/panelume/releases/tag/v0.3.7) published from source commit `2584fd581cdfe254a17ed90cb72bc7baf449c2a7`. Build and API 28/35 runtime CI passed; original certificate and v2/v3 signatures verified. Physical retest remains pending. Stable remains 0.2.9.
 
 ## Cross-version runtime recovery — merged
 
@@ -117,9 +117,9 @@ Panelume is an ad-free Android reader for manhwa, manga, manhua, webtoons and co
 
 - Scope timing windows by installed versionCode/versionName; separate total online wait from reader initialization/rendering, and allow voluntary sharing of anonymous aggregate measurements. No streaming implementation or speedup claim without comparable pilot data.
 
-## Release signing input — candidate
+## Release signing input — merged
 
-- Separate unsigned release input from CI debug APK; record checked-out source SHA and input checksum. Reject any public APK with a non-original signing certificate or mismatched package/version. Original-key signing, release publication and signed-upgrade validation remain separate gates.
+- Separate unsigned release input from CI debug APK; record checked-out source SHA and input checksum. Reject any public APK with a non-original signing certificate or mismatched package/version. Original-key signing and preview publication succeeded for 0.3.7; the published APK digest matches the locally signed APK. Physical signed-upgrade validation remains open. Portable Java signer export is now available from CI.
 
 ## Priorities
 
