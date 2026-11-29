@@ -113,9 +113,13 @@ Panelume is an ad-free Android reader for manhwa, manga, manhua, webtoons and co
 - Extend emulator coverage to Android 9 and Android 15, using generated real CBZ archives for eviction, portable restore and same-layout re-download. Verify changed page counts are refused without losing history, and local imports remain protected.
 - Four native tests passed on each of Android 9 and Android 15 in [CI](https://github.com/Lephiziel/panelume/actions/runs/46125984894). Physical-device clean-install and signed-upgrade validation remain open.
 
-## Opening-speed instrumentation — candidate
+## Opening-speed instrumentation — merged
 
 - Scope timing windows by installed versionCode/versionName; separate total online wait from reader initialization/rendering, and allow voluntary sharing of anonymous aggregate measurements. No streaming implementation or speedup claim without comparable pilot data.
+
+## Release signing input — candidate
+
+- Separate unsigned release input from CI debug APK; record checked-out source SHA and input checksum. Reject any public APK with a non-original signing certificate or mismatched package/version. Original-key signing, release publication and signed-upgrade validation remain separate gates.
 
 ## Priorities
 
