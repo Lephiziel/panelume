@@ -131,15 +131,19 @@ Panelume is an ad-free Android reader for manhwa, manga, manhua, webtoons and co
 - Retain all distinct release IDs in one numbered chapter row and offer an explicit translation picker with team name (or public group ID if unavailable) and per-release availability. Prefer the current team for subsequent chapters when no existing release identity takes priority. Never overwrite another release's bookmarks or archive. Bulk download uses one representative per number. Build and runtime checks passed.
 - Investigate [My Life as a Loser 2 chapter 3](https://github.com/Lephiziel/panelume/issues/34) separately; live failure cause and retest are outstanding.
 
-## Preferred translation team — candidate
+## Preferred translation team — merged
 
-- Store an optional per-title device-local scanlation group ID. Choose the group on the catalogue screen; bulk downloads and next-chapter navigation prefer it when available. Exact current/pending IDs take priority, unavailable groups fall back to the automatic representative, and existing downloads are not rewritten or cancelled. No database or backup migration.
+- Store an optional per-title device-local scanlation group ID. Choose the group on the catalogue screen; bulk downloads and next-chapter navigation prefer it when available. Exact current/pending IDs take priority, unavailable groups fall back to the automatic representative, and existing downloads are not rewritten or cancelled. No database or backup migration. Build and API 28/35 runtime CI passed.
+
+## 0.3.8 preview candidate
+
+- Package merged next-chapter handoff, grouped translation chooser and persistent team preference. VersionCode 24; release checks and physical retest remain pending. Do not mark the reported chapter 3 download failure resolved without device evidence.
 
 ## Priorities
 
 | Stage | What readers can expect us to work on |
 | :-- | :-- |
-| **Now** | P0: re-test next-chapter preparation and Atsumaru deduplication on 0.3.7; extend physical-device coverage beyond the initial OnePlus 10 Pro checks, especially signed upgrades, offline reading and interrupted downloads. |
+| **Now** | P0: re-test next-chapter preparation, Atsumaru translation selection and saved progress on 0.3.8 once published; extend physical-device coverage beyond the initial OnePlus 10 Pro checks, especially signed upgrades, offline reading and interrupted downloads. |
 | **Next** | Collect pilot first-panel latency, live catalogue availability and next-chapter preparation results. Decide whether online streaming is justified only after measuring the current download-to-first-panel path. |
 | **After that** | Complete physical-device verification of portable library restore (0.2.10–0.2.11 previews) and offline storage eviction/restore (0.2.12–0.2.13 previews); fix any recovery regressions before promoting a newer stable release. |
 | **Exploring** | A right-to-left page mode for manga, faster online chapter opening and better ways to move between chapters. |

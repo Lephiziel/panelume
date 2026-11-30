@@ -1,5 +1,9 @@
 name: Android build
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: android-${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.sha }}
@@ -27,6 +31,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      # Robolectric resolves Android runtimes through its own Maven resolver,
+      # outside Gradle's normal dependency cache.
+      - name: Cache Robolectric runtime artifacts
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric/android-all-instrumented
+          key: robolectric-runtime-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('app/build.gradle') }}
+          restore-keys: |
+            robolectric-runtime-${{ runner.os }}-${{ runner.arch }}-
       - name: Test catalogue fixtures, queue recovery and progress export
         run: gradle --no-daemon :app:testDebugUnitTest
       - name: Upload regression test reports
@@ -48,8 +61,8 @@ jobs:
             exit 1
           fi
           "$sdk/zipalign" -c -p 4 out/release-input/Panelume-unsigned.apk
-          "$sdk/aapt2" dump badging out/release-input/Panelume-unsigned.apk | grep "^package: name='dev.panelume.reader.next' versionCode='23' versionName='0.3.7'"
-          if bash tools/verify-release-apk.sh out/Panelume-0.3.7.apk 23 0.3.7 > out/rejection.log 2>&1; then
+          "$sdk/aapt2" dump badging out/release-input/Panelume-unsigned.apk | grep "^package: name='dev.panelume.reader.next' versionCode='24' versionName='0.3.8'"
+          if bash tools/verify-release-apk.sh out/Panelume-0.3.8.apk 24 0.3.8 > out/rejection.log 2>&1; then
             echo "Debug APK incorrectly accepted as a release" >&2
             exit 1
           fi
@@ -62,8 +75,8 @@ jobs:
       - name: Upload debug APK (not a public release)
         uses: actions/upload-artifact@v4
         with:
-          name: panelume-0.3.7-ci-apk
-          path: out/Panelume-0.3.7.apk
+          name: panelume-0.3.8-ci-apk
+          path: out/Panelume-0.3.8.apk
           if-no-files-found: error
           retention-days: 7
       - name: Upload unsigned release signing input
@@ -80,7 +93,7 @@ jobs:
           mkdir -p out/signing-tools
           cp "$sdk/lib/apksigner.jar" out/signing-tools/
           java -jar out/signing-tools/apksigner.jar version
-          java -jar out/signing-tools/apksigner.jar verify --verbose out/Panelume-0.3.7.apk
+          java -jar out/signing-tools/apksigner.jar verify --verbose out/Panelume-0.3.8.apk
           (
             cd out/signing-tools
             sha256sum apksigner.jar > SHA256SUMS.txt
