@@ -12,8 +12,8 @@ CI uses an ephemeral debug key. A green build is not permission to publish its d
    "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
      --ks /secure/path/original.keystore --ks-key-alias ORIGINAL_ALIAS \
      --v2-signing-enabled true --v3-signing-enabled true \
-     --out Panelume-0.3.7.apk Panelume-unsigned.apk
-   bash tools/verify-release-apk.sh Panelume-0.3.7.apk 23 0.3.7
+     --out Panelume-0.3.8.apk Panelume-unsigned.apk
+   bash tools/verify-release-apk.sh Panelume-0.3.8.apk 24 0.3.8
    ```
 
 4. Verify the certificate, v2/v3 schemes, package ID, version, alignment and SHA-256. Check versionCode increases over the previous published release. Preserve the signed APK and its checksum; the public alias Panelume.apk must be byte-identical.

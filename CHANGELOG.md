@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.8 (candidate; not yet released)
+
+- Preserve explicit next-chapter handoff during catalogue recreation and open the exact cached release without waiting for the live feed.
+- Group Atsumaru chapters by number while retaining individual translation releases; show team names or IDs and download availability in a picker.
+- Remember the preferred translation team per title for bulk download and next-chapter navigation; fall back when unavailable. Exact current/pending IDs take priority. Existing archives and reading progress remain intact.
+- No database or application ID change. Build, signing and physical retest gates apply. Issue #34 (chapter 3 download) remains open; metadata requests from CI were refused with HTTP 403, not a confirmed chapter-specific failure.
+
 ## 0.3.7 (preview)
 
 - Fix opt-in next-chapter preparation to use visible scroll progress and re-arm cooldown after pause/resume. Resolve next-chapter navigation independently of bulk-download preferences.
