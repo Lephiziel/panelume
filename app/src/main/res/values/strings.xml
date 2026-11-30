@@ -260,4 +260,7 @@
     <string name="translation_choose">Choose translation</string>
     <string name="translation_unknown">Unknown team</string>
     <string name="translation_count">Translations: %1$d</string>
+    <string name="translation_preferred">Preferred translation team</string>
+    <string name="translation_preferred_value">Translation team: %1$s</string>
+    <string name="translation_automatic">Automatic</string>
 </resources>

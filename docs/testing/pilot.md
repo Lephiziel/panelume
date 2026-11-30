@@ -99,3 +99,8 @@ While the reader is open, prepare a successor if enabled. Verify end-of-chapter 
 Open a title with multiple releases of the same chapter number. Verify one row per number, the available translations in the picker, distinct release IDs and availability, and explicit retry via a different translation without deleting old progress. Check chapter 3 of My Life as a Loser 2 separately; record exact team/release and error if it fails. Test automatic next chapter with two teams and offline navigation with both versions already saved. Names may fall back to group IDs. No live success claim yet.
 
 Also verify successor lookup when the current exact release is an alternative rather than the displayed representative; ambiguous identities must not trigger navigation.
+
+
+## Preferred translation team (candidate)
+
+Select a team in an Atsumaru catalogue, leave and reopen the title, and verify the preference persists. Check another title has its own setting. Verify the selected team is used for bulk download and the next chapter when offered; an absent group falls back to the automatic choice. Explicit chapter picker remains available; changing the preference must not cancel jobs, delete archives or change reading history. Reset to Automatic. Device-local preference is not part of portable backup.

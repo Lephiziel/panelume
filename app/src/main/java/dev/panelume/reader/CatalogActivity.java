@@ -42,6 +42,8 @@ public final class CatalogActivity extends PanelumeActivity {
     private TextView openingAction;
     private TextView openingCancel;
     private TextView download;
+    private TextView teamPreference;
+    private final List<CatalogSource.Episode> automaticFeed=new ArrayList<>();
     private TextView notice;
     private TextView cancel;
     private TextView retry;
@@ -197,6 +199,9 @@ public final class CatalogActivity extends PanelumeActivity {
         Ui.gap(page, 8);
         download = Ui.button(this, getString(R.string.download_all), false, this::downloadAll);
         Ui.add(page, download, Ui.FILL, Ui.WRAP);
+        teamPreference=Ui.button(this,getString(R.string.translation_preferred),false,this::chooseTeam);
+        Ui.add(page,teamPreference,Ui.FILL,Ui.WRAP);
+        teamPreference.setVisibility(View.GONE);
         openingStatus = Ui.label(this, "", 14, Ui.MUTED);
         Ui.add(page, openingStatus, Ui.FILL, Ui.WRAP);
         openingAction = Ui.button(this, getString(R.string.retry_download), false, () -> {
@@ -254,11 +259,35 @@ public final class CatalogActivity extends PanelumeActivity {
                 loading = false;
                 feedLoaded = failure.isEmpty();
                 problem = failure;
-                episodes.clear();
-                episodes.addAll(feed);
+                automaticFeed.clear();
+                automaticFeed.addAll(feed);
+                applyTeam();
                 refresh(true);
             });
         });
+    }
+
+    private void applyTeam() {
+        episodes.clear();
+        episodes.addAll(TranslationPreference.apply(automaticFeed,Prefs.translationTeam(this,title),
+            requestedEpisode.isEmpty()?awaiting:requestedEpisode));
+    }
+
+    private void chooseTeam() {
+        Map<String,String> groups=TranslationPreference.teams(automaticFeed);
+        List<String> ids=new ArrayList<>(groups.keySet());
+        ids.add(0,"");
+        CharSequence[] labels=new CharSequence[ids.size()];
+        labels[0]=getString(R.string.translation_automatic);
+        for(int i=1;i<ids.size();i++) labels[i]=groups.get(ids.get(i))+" · "+ids.get(i);
+        String current=Prefs.translationTeam(this,title);
+        new android.app.AlertDialog.Builder(this).setTitle(R.string.translation_preferred)
+            .setSingleChoiceItems(labels,ids.indexOf(current),(dialog,index)->{
+                Prefs.translationTeam(this,title,ids.get(index));
+                applyTeam();
+                refresh(true);
+                dialog.dismiss();
+            }).setNegativeButton(R.string.cancel,null).show();
     }
 
     private void tick() {
@@ -359,6 +388,11 @@ public final class CatalogActivity extends PanelumeActivity {
     }
 
     private void updateHeader() {
+        Map<String,String> groups=TranslationPreference.teams(automaticFeed);
+        String preferredTeam=Prefs.translationTeam(this,title);
+        teamPreference.setVisibility(feedLoaded && (!groups.isEmpty() || !preferredTeam.isEmpty())?View.VISIBLE:View.GONE);
+        teamPreference.setText(getString(R.string.translation_preferred_value,preferredTeam.isEmpty()
+            ?getString(R.string.translation_automatic):groups.getOrDefault(preferredTeam,preferredTeam)));
         CatalogSource.Episode first = firstToRead();
         boolean busy = !awaiting.isEmpty() && jobs.containsKey(awaiting);
         readNow.setVisibility(first != null && !busy ? View.VISIBLE : View.GONE);
