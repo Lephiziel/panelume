@@ -37,7 +37,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.m2/repository/org/robolectric/android-all-instrumented
-          key: robolectric-runtime-${{ runner.os }}-${{ hashFiles('app/build.gradle') }}
+          key: robolectric-runtime-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('app/build.gradle') }}
+          restore-keys: |
+            robolectric-runtime-${{ runner.os }}-${{ runner.arch }}-
       - name: Test catalogue fixtures, queue recovery and progress export
         run: gradle --no-daemon :app:testDebugUnitTest
       - name: Upload regression test reports
