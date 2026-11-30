@@ -265,4 +265,10 @@
     <string name="translation_preferred">Предпочитаемая команда</string>
     <string name="translation_preferred_value">Команда переводчиков: %1$s</string>
     <string name="translation_automatic">Автоматически</string>
+    <string name="download_share_diagnostic">Поделиться диагностикой загрузки</string>
+    <string name="download_stage_metadata">Данные главы</string>
+    <string name="download_stage_page">Страница %1$d</string>
+    <string name="download_stage_archive">Создание архива</string>
+    <string name="download_stage_inspect">Проверка архива</string>
+    <string name="download_stage_register">Сохранение в библиотеку</string>
 </resources>

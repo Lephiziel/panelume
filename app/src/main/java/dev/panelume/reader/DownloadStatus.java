@@ -7,11 +7,13 @@ final class DownloadStatus {
 
     static String label(Context context, CatalogQueue.Job job) {
         if (job.state == CatalogQueue.FAILED) {
-            if (CatalogQueue.ACCESS.equals(job.error)) return context.getString(R.string.access_required);
-            if (CatalogQueue.LIMIT.equals(job.error)) return context.getString(R.string.source_limit);
-            if (CatalogQueue.NETWORK.equals(job.error)) return context.getString(R.string.network_error);
-            if (CatalogQueue.CHANGED.equals(job.error)) return context.getString(R.string.offline_chapter_changed);
-            return context.getString(R.string.download_failed);
+            int message=R.string.download_failed;
+            if (CatalogQueue.ACCESS.equals(job.error)) message=R.string.access_required;
+            else if (CatalogQueue.LIMIT.equals(job.error)) message=R.string.source_limit;
+            else if (CatalogQueue.NETWORK.equals(job.error)) message=R.string.network_error;
+            else if (CatalogQueue.CHANGED.equals(job.error)) message=R.string.offline_chapter_changed;
+            String detail=DownloadDiagnostic.label(context,job.diagnostic);
+            return context.getString(message)+(detail.isEmpty()?"":" · "+detail);
         }
         if (job.state == CatalogQueue.RUNNING && DownloadService.active) {
             return job.total > 0 ? context.getString(R.string.download_progress, job.current, job.total)

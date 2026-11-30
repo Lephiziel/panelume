@@ -51,11 +51,7 @@ class CatalogHttp {
                     url = check(new URL(url, location).toExternalForm(), allowed);
                     continue;
                 }
-                if (status == 429) throw new Fault(R.string.source_limit);
-                if (status == 401 || status == 403 || status == 404 || status == 451) {
-                    throw new Fault(R.string.access_required);
-                }
-                if (status != 200) throw new Fault(R.string.http_status, status);
+                if (status != 200) throw Fault.http(status);
                 Response response = new Response(connection.getInputStream(), connection.getContentLengthLong(),
                     connection.getContentType(), connection::disconnect);
                 String cache = connection.getHeaderField("X-Cache");

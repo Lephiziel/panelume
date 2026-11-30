@@ -110,8 +110,9 @@ public final class DownloadService extends Service {
                     if (queue.hasQueued(allowBulk)) continue;
                     break;
                 }
+                DownloadDiagnostic.Attempt attempt=new DownloadDiagnostic.Attempt();
                 try {
-                    save(job);
+                    save(job,attempt);
                 } catch (Yielded priority) {
                     // Partial archive was discarded in save(); the same job is queued again.
                     continue;
@@ -120,7 +121,7 @@ public final class DownloadService extends Service {
                     if (closed || Thread.currentThread().isInterrupted() || (queue.runningMode(job.id)==1 && !allowBulk(this))) {
                         queue.pause(job.id);
                     } else {
-                        queue.fail(job.id, code);
+                        queue.fail(job.id,code,attempt.failure(failure));
                     }
                     if (CatalogQueue.LIMIT.equals(code) || CatalogQueue.NETWORK.equals(code)) {
                         blocked = true;
@@ -169,7 +170,7 @@ public final class DownloadService extends Service {
         return mode==1;
     }
 
-    private void save(CatalogQueue.Job job) throws IOException {
+    private void save(CatalogQueue.Job job,DownloadDiagnostic.Attempt attempt) throws IOException {
         CatalogSource source = CatalogSource.named(job.title.provider);
         if (source == null) throw new Fault(R.string.source_error);
         if (check(job,true)) SystemClock.sleep(300);
@@ -177,6 +178,7 @@ public final class DownloadService extends Service {
         List<String> pages = source.pages(job.episode);
         if (pages.isEmpty()) throw new Fault(R.string.empty_chapter);
         if (pages.size() > MAX_PAGES) throw new Fault(R.string.page_limit, MAX_PAGES);
+        attempt.at("archive",0);
         File target = ImportFiles.temporaryFile(this);
         try {
             long bytes = 0;
@@ -189,16 +191,20 @@ public final class DownloadService extends Service {
                         SystemClock.sleep(180);
                         check(job,true);
                     }
+                    attempt.at("page",i+1);
                     bytes += copyPage(archive, i, pages.get(i), job, source, bytes);
                     if (!queue.progress(job.id, i + 1, pages.size())) throw new Fault(R.string.operation_cancelled);
                     if (i == 0 || i + 1 == pages.size() || i % 3 == 0) postProgress(job, i + 1, pages.size());
                 }
+                attempt.at("archive",0);
                 digest = writer.finish();
             }
             // All images are downloaded. Finish inspection/registration rather than waste them.
             check(job,false);
             String number = job.episode.number.isEmpty() ? "special" : job.episode.number;
+            attempt.at("inspect",0);
             ImportFiles.Staged staged = ImportFiles.inspectDownloadedArchive(target, "Chapter " + number + ".cbz", digest);
+            attempt.at("register",0);
             ImportFiles.store(shelf, staged, directory -> queue.save(job, staged, directory));
         } finally {
             target.delete();

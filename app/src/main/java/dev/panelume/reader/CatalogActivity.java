@@ -314,7 +314,8 @@ public final class CatalogActivity extends PanelumeActivity {
         for (ShelfDb.Chapter chapter : saved.values()) snapshot.append(chapter.id).append('/').append(chapter.opened)
             .append('/').append(chapter.done).append('/').append(chapter.available(shelf.root)).append(';');
         for (CatalogQueue.Job job : jobs.values()) snapshot.append(job.id).append('/').append(job.state).append('/')
-            .append(job.current).append('/').append(job.total).append('/').append(job.error).append(';');
+            .append(job.current).append('/').append(job.total).append('/').append(job.error)
+            .append('/').append(job.diagnostic).append(';');
         snapshot.append(DownloadService.active).append(DownloadService.allowBulk(this));
         String key = snapshot.toString();
         if (force || !key.equals(stateKey)) {
