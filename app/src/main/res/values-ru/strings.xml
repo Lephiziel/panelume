@@ -262,4 +262,7 @@
     <string name="translation_choose">Выбрать перевод</string>
     <string name="translation_unknown">Неизвестная команда</string>
     <string name="translation_count">Переводов: %1$d</string>
+    <string name="translation_preferred">Предпочитаемая команда</string>
+    <string name="translation_preferred_value">Команда переводчиков: %1$s</string>
+    <string name="translation_automatic">Автоматически</string>
 </resources>

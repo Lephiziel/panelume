@@ -121,15 +121,19 @@ Panelume is an ad-free Android reader for manhwa, manga, manhua, webtoons and co
 
 - Separate unsigned release input from CI debug APK; record checked-out source SHA and input checksum. Reject any public APK with a non-original signing certificate or mismatched package/version. Original-key signing and preview publication succeeded for 0.3.7; the published APK digest matches the locally signed APK. Physical signed-upgrade validation remains open. Portable Java signer export is now available from CI.
 
-## Next-chapter handoff — candidate
+## Next-chapter handoff — merged
 
 - Reuse the catalogue screen for explicit successor requests and preserve the incoming request through recreation. Open the exact already-downloaded chapter without waiting for a live feed; never substitute another chapter. Resolve navigation at the visible end before completion, independently of automatic download permission.
-- Include catalogue waiting in redirected online opening samples; no speedup claimed without pilot results. Regression checks and physical navigation retest pending.
+- Include catalogue waiting in redirected online opening samples; no speedup claimed without pilot results. Build and runtime checks passed; physical navigation retest pending.
 
-## Atsumaru translation choices — candidate
+## Atsumaru translation choices — merged
 
-- Retain all distinct release IDs in one numbered chapter row and offer an explicit translation picker with team name (or public group ID if unavailable) and per-release availability. Prefer the current team for subsequent chapters when no existing release identity takes priority. Never overwrite another release's bookmarks or archive. Bulk download uses one representative per number; per-title persistent team selection is future work.
+- Retain all distinct release IDs in one numbered chapter row and offer an explicit translation picker with team name (or public group ID if unavailable) and per-release availability. Prefer the current team for subsequent chapters when no existing release identity takes priority. Never overwrite another release's bookmarks or archive. Bulk download uses one representative per number. Build and runtime checks passed.
 - Investigate [My Life as a Loser 2 chapter 3](https://github.com/Lephiziel/panelume/issues/34) separately; live failure cause and retest are outstanding.
+
+## Preferred translation team — candidate
+
+- Store an optional per-title device-local scanlation group ID. Choose the group on the catalogue screen; bulk downloads and next-chapter navigation prefer it when available. Exact current/pending IDs take priority, unavailable groups fall back to the automatic representative, and existing downloads are not rewritten or cancelled. No database or backup migration.
 
 ## Priorities
 

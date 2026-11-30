@@ -384,9 +384,10 @@ public final class ReaderActivity extends PanelumeActivity implements ReaderCanv
             CatalogSource.Title title=catalogTitle;
             String current=chapter.catalogId;
             List<String> preferred=new CatalogQueue(db).preferredEpisodeIds(chapter.seriesId,current);
+            String preferredTeam=Prefs.translationTeam(this,title);
             preparation.execute(() -> {
                 NextChapter.Successor found;
-                try { found=NextChapter.after(source.episodes(title,preferred),current); }
+                try { found=NextChapter.after(TranslationPreference.apply(source.episodes(title,preferred),preferredTeam,current),current); }
                 catch (IOException | RuntimeException error) { found=null; }
                 NextChapter.Successor result=found;
                 main.post(() -> {

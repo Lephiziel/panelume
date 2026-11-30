@@ -60,6 +60,18 @@ final class Prefs {
         return mask == 0 || editor.commit();
     }
 
+    // Device-local preference, keyed by stable provider/title ID, not display name.
+    static String translationTeam(Context context,CatalogSource.Title title) {
+        return context.getSharedPreferences("panelume_translation_teams",Context.MODE_PRIVATE)
+            .getString(title.key(),"");
+    }
+    static void translationTeam(Context context,CatalogSource.Title title,String team) {
+        SharedPreferences.Editor edit=context.getSharedPreferences("panelume_translation_teams",Context.MODE_PRIVATE).edit();
+        if(team.isEmpty()) edit.remove(title.key());
+        else edit.putString(title.key(),team);
+        edit.apply();
+    }
+
     static boolean prepareNext(Context context) {
         return values(context).getBoolean("prepare_next",false);
     }
