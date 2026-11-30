@@ -263,4 +263,10 @@
     <string name="translation_preferred">Preferred translation team</string>
     <string name="translation_preferred_value">Translation team: %1$s</string>
     <string name="translation_automatic">Automatic</string>
+    <string name="download_share_diagnostic">Share download diagnostic</string>
+    <string name="download_stage_metadata">Chapter metadata</string>
+    <string name="download_stage_page">Page %1$d</string>
+    <string name="download_stage_archive">Archive creation</string>
+    <string name="download_stage_inspect">Archive validation</string>
+    <string name="download_stage_register">Library registration</string>
 </resources>

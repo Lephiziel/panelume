@@ -25,7 +25,7 @@ final class CatalogQueue {
 
     private static final String JOBS = "SELECT d.id,d.series_id,d.episode_id,d.number,d.caption,d.url,d.credit,"
         + "d.bulk,d.state,d.current_page,d.total_pages,d.error,"
-        + "s.catalog_provider,s.catalog_id,s.title,s.catalog_url,s.catalog_cover,s.catalog_description"
+        + "s.catalog_provider,s.catalog_id,s.title,s.catalog_url,s.catalog_cover,s.catalog_description,d.diagnostic"
         + " FROM downloads d JOIN series s ON s.id=d.series_id";
 
     private final ShelfDb shelf;
@@ -45,6 +45,10 @@ final class CatalogQueue {
             + "episode_id TEXT NOT NULL,number TEXT NOT NULL,caption TEXT NOT NULL,url TEXT NOT NULL,credit TEXT NOT NULL,"
             + "bulk INTEGER NOT NULL,state INTEGER NOT NULL DEFAULT 0,current_page INTEGER NOT NULL DEFAULT 0,"
             + "total_pages INTEGER NOT NULL DEFAULT 0,error TEXT NOT NULL DEFAULT '',UNIQUE(series_id,episode_id))");
+    }
+
+    static void addDiagnostics(SQLiteDatabase db) {
+        db.execSQL("ALTER TABLE downloads ADD COLUMN diagnostic TEXT NOT NULL DEFAULT ''");
     }
 
     long enqueue(CatalogSource.Title title, List<CatalogSource.Episode> episodes, boolean bulk) {
@@ -67,7 +71,8 @@ final class CatalogQueue {
                 values.put("bulk", bulk ? 1 : 0);
                 if (db.insertWithOnConflict("downloads", null, values, SQLiteDatabase.CONFLICT_IGNORE) == -1) {
                     db.execSQL("UPDATE downloads SET bulk=MIN(bulk,?), state=CASE WHEN state=2 THEN 0 ELSE state END,"
-                        + "error=CASE WHEN state=2 THEN '' ELSE error END WHERE series_id=? AND episode_id=? AND error<>?",
+                        + "error=CASE WHEN state=2 THEN '' ELSE error END,"
+                        + "diagnostic=CASE WHEN state=2 THEN '' ELSE diagnostic END WHERE series_id=? AND episode_id=? AND error<>?",
                         new Object[]{bulk ? 1 : 0, series, episode.id, ACCESS});
                 }
             }
@@ -192,6 +197,7 @@ final class CatalogQueue {
         change.put("state", RUNNING);
         change.put("current_page", 0);
         change.put("total_pages", 0);
+        change.put("diagnostic", "");
         return shelf.getWritableDatabase().update("downloads", change, "id=? AND state=0", args(job.id)) > 0
             ? job : null;
     }
@@ -240,9 +246,11 @@ final class CatalogQueue {
         }
     }
 
-    void fail(long job, String error) {
-        shelf.getWritableDatabase().execSQL("UPDATE downloads SET state=2,error=? WHERE id=? AND state=1",
-            new Object[]{error, job});
+    void fail(long job, String error) { fail(job,error,""); }
+
+    void fail(long job,String error,String diagnostic) {
+        shelf.getWritableDatabase().execSQL("UPDATE downloads SET state=2,error=?,diagnostic=? WHERE id=? AND state=1",
+            new Object[]{error, DownloadDiagnostic.valid(diagnostic)?diagnostic:"", job});
     }
 
     void cancel(long job) {
@@ -254,7 +262,7 @@ final class CatalogQueue {
     }
 
     void retry(long job) {
-        shelf.getWritableDatabase().execSQL("UPDATE downloads SET state=0,error='' WHERE id=? AND state=2 AND error<>?",
+        shelf.getWritableDatabase().execSQL("UPDATE downloads SET state=0,error='',diagnostic='' WHERE id=? AND state=2 AND error<>?",
             new Object[]{job, ACCESS});
     }
 
@@ -321,7 +329,7 @@ final class CatalogQueue {
                 CatalogSource.Episode episode = new CatalogSource.Episode(c.getString(2), c.getString(3), c.getString(4),
                     c.getString(5), c.getString(6), false);
                 result.add(new Job(c.getLong(0), c.getLong(1), title(c, 12), episode, c.getInt(7) == 1,
-                    c.getInt(8), c.getInt(9), c.getInt(10), c.getString(11)));
+                    c.getInt(8), c.getInt(9), c.getInt(10), c.getString(11),c.getString(18)));
             }
         }
         return result;
@@ -339,9 +347,15 @@ final class CatalogQueue {
         final int current;
         final int total;
         final String error;
+        final String diagnostic;
 
         Job(long id, long seriesId, CatalogSource.Title title, CatalogSource.Episode episode, boolean bulk,
             int state, int current, int total, String error) {
+            this(id,seriesId,title,episode,bulk,state,current,total,error,"");
+        }
+
+        Job(long id,long seriesId,CatalogSource.Title title,CatalogSource.Episode episode,boolean bulk,
+            int state,int current,int total,String error,String diagnostic) {
             this.id = id;
             this.seriesId = seriesId;
             this.title = title;
@@ -351,6 +365,7 @@ final class CatalogQueue {
             this.current = current;
             this.total = total;
             this.error = error;
+            this.diagnostic=diagnostic;
         }
     }
 }

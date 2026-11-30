@@ -37,7 +37,7 @@ final class ShelfDb extends SQLiteOpenHelper {
 
     // Explicit storage paths also allow independent database fixtures.
     ShelfDb(Context context, String databaseName, File chapterRoot) {
-        super(context, databaseName, null, 2);
+        super(context, databaseName, null, 3);
         root = chapterRoot;
         setWriteAheadLoggingEnabled(true);
     }
@@ -61,12 +61,17 @@ final class ShelfDb extends SQLiteOpenHelper {
             + " day TEXT NOT NULL, ms INTEGER NOT NULL CHECK(ms>=0), PRIMARY KEY(chapter_id,day))");
         db.execSQL("CREATE INDEX reading_by_day ON reading_day(day)");
         CatalogQueue.createSchema(db);
+        CatalogQueue.addDiagnostics(db);
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        if (oldVersion == 1 && newVersion == 2) {
+        if (oldVersion==1 && newVersion==3) {
             CatalogQueue.createSchema(db);
+            oldVersion=2;
+        }
+        if (oldVersion==2 && newVersion==3) {
+            CatalogQueue.addDiagnostics(db);
             return;
         }
         throw new IllegalStateException("No migration from " + oldVersion + " to " + newVersion);
