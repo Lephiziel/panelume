@@ -1,0 +1,71 @@
+name: Atsumaru chapter metadata diagnostic
+on:
+  push:
+    branches: [diagnostics/atsumaru-chapter-3]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Inspect public catalogue metadata only
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.parse, urllib.error, re, collections, decimal
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def fetch(path, params):
+              url="https://atsu.moe/api/"+path+"?"+urllib.parse.urlencode(params)
+              req=urllib.request.Request(url,headers={"Accept":"application/json","User-Agent":"Panelume/0.3.7 (Android comic reader)"})
+              try:
+                  with opener.open(req,timeout=15) as r:
+                      print(path,"HTTP",r.status)
+                      data=r.read(8*1024*1024+1)
+                      if len(data)>8*1024*1024: raise ValueError("metadata limit")
+                      return json.loads(data)
+              except urllib.error.HTTPError as e:
+                  print(path,"HTTP",e.code,"stop")
+              except (OSError,ValueError) as e:
+                  print(path,"unavailable",type(e).__name__)
+              return None
+          def norm(s):
+              return re.sub(r"[^a-z0-9]","",str(s).lower())
+          def valid(s):
+              return isinstance(s,str) and re.fullmatch(r"[A-Za-z0-9_-]{2,80}",s)
+          results=fetch("search/manga",{"q":"My Life as a Loser 2","query_by":"title","per_page":30})
+          if not results: raise SystemExit(0)
+          matches=[h.get("document",{}) for h in results.get("hits",[]) if norm(h.get("document",{}).get("title",""))=="mylifeasaloser2"]
+          ids=list(dict.fromkeys(d["id"] for d in matches if valid(d.get("id"))))
+          print("Exact-title IDs:",ids)
+          if len(ids)!=1: raise SystemExit(0)
+          feed=fetch("manga/allChapters",{"mangaId":ids[0]})
+          if not feed: raise SystemExit(0)
+          releases=[]
+          for c in feed.get("chapters",[]):
+              try: match=decimal.Decimal(str(c.get("number")))==3
+              except decimal.InvalidOperation: continue
+              if match and valid(c.get("id")): releases.append(c)
+          print("Chapter 3 releases:",len(releases))
+          for c in releases[:5]:
+              print("release",c["id"],"group",c.get("scanId"))
+              data=fetch("read/chapter",{"mangaId":ids[0],"chapterId":c["id"]})
+              if not data: break
+              pages=(data.get("readChapter") or {}).get("pages") or []
+              counts=collections.Counter()
+              indices=[]
+              for i,p in enumerate(pages):
+                  if not isinstance(p,dict): counts["invalid entry"]+=1; continue
+                  image=p.get("image")
+                  if not isinstance(image,str) or not image: counts["empty image"]+=1
+                  else:
+                      u=urllib.parse.urlsplit(image)
+                      if not u.scheme and not u.netloc: counts["relative path"]+=1
+                      else: counts["absolute "+str(u.hostname)]+=1
+                  n=p.get("number",i)
+                  try: indices.append(int(n))
+                  except (ValueError,TypeError): counts["invalid number"]+=1
+              print("page count",len(pages),"metadata categories",dict(counts),"duplicate numeric indices",len(indices)-len(set(indices)))
+          PY
