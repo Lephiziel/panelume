@@ -229,7 +229,7 @@ public final class RuntimeRegressionTest {
             File archive=cbz();
             try {
                 ImportFiles.Staged staged=ImportFiles.inspectArchive(archive,"Legacy.cbz");
-                File folder=new File(fixture.root,"legacy-fixture");
+                File folder=new File(fixture.root,"12345678-1234-4321-8765-123456789abc");
                 assertTrue(folder.mkdirs());
                 File content=new File(folder,"chapter.cbz");
                 java.nio.file.Files.copy(archive.toPath(),content.toPath());
@@ -248,7 +248,7 @@ public final class RuntimeRegressionTest {
                     db.execSQL("INSERT INTO series(id,title,key) VALUES(1,'Legacy','legacy')");
                     db.execSQL("INSERT INTO aliases(key,series_id) VALUES('legacy alias',1)");
                     db.execSQL("INSERT INTO chapters(id,series_id,number,number_text,source,directory,digest,format,pages,opened,done)"
-                        +" VALUES(7,1,1,'1','Legacy.cbz','legacy-fixture',?,'cbz',3,123,1)",new Object[]{staged.digest});
+                        +" VALUES(7,1,1,'1','Legacy.cbz','12345678-1234-4321-8765-123456789abc',?,'cbz',3,123,1)",new Object[]{staged.digest});
                     db.execSQL("INSERT INTO reading_day(chapter_id,day,ms) VALUES(7,'2026-11-28',1700)");
                     if(version==2) {
                         db.execSQL("INSERT INTO series(id,title,key,catalog_provider,catalog_id,catalog_url) VALUES(2,'Catalogue','@catalog/xkcd:runtime-fixture','xkcd','runtime-fixture','https://xkcd.com/')");
@@ -264,7 +264,7 @@ public final class RuntimeRegressionTest {
                 assertNotNull(chapter);
                 assertEquals(123L,chapter.opened);
                 assertEquals(staged.digest,chapter.digest);
-                assertTrue(chapter.available(fixture.root));
+                assertTrue("Migrated archive must remain available",chapter.available(fixture.root));
                 assertPosition(fixture.shelf,chapter);
                 assertEquals("Legacy",fixture.shelf.suggestedTitle("legacy alias"));
                 try(MangaDocument document=MangaDocument.openRegistered(chapter.file(fixture.root),chapter.format,chapter.digest,chapter.pages)) {
