@@ -191,6 +191,127 @@ public final class RuntimeRegressionTest {
         }
     }
 
+    // Frozen v1/v2 SQL copied from the released source, not the current migration helper.
+    private static void legacyV1(android.database.sqlite.SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE series(id INTEGER PRIMARY KEY, title TEXT NOT NULL, key TEXT NOT NULL UNIQUE)");
+        db.execSQL("CREATE TABLE aliases(key TEXT PRIMARY KEY, series_id INTEGER NOT NULL REFERENCES series(id) ON DELETE CASCADE)");
+        db.execSQL("CREATE TABLE chapters(id INTEGER PRIMARY KEY, series_id INTEGER NOT NULL REFERENCES series(id),"
+            + " number REAL, number_text TEXT NOT NULL, source TEXT NOT NULL, directory TEXT NOT NULL UNIQUE,"
+            + " digest TEXT NOT NULL, format TEXT NOT NULL, pages INTEGER NOT NULL, opened INTEGER NOT NULL DEFAULT 0,"
+            + " done INTEGER NOT NULL DEFAULT 0, UNIQUE(series_id,digest))");
+        db.execSQL("CREATE INDEX chapter_order ON chapters(series_id,number,id)");
+        db.execSQL("CREATE INDEX chapter_opened ON chapters(opened)");
+        db.execSQL("CREATE TABLE reading_day(chapter_id INTEGER NOT NULL REFERENCES chapters(id) ON DELETE CASCADE,"
+            + " day TEXT NOT NULL, ms INTEGER NOT NULL CHECK(ms>=0), PRIMARY KEY(chapter_id,day))");
+        db.execSQL("CREATE INDEX reading_by_day ON reading_day(day)");
+    }
+
+    private static void legacyV2(android.database.sqlite.SQLiteDatabase db) {
+        for (String column : new String[]{"catalog_provider", "catalog_id", "catalog_url", "catalog_cover", "catalog_description"}) {
+            db.execSQL("ALTER TABLE series ADD COLUMN " + column + " TEXT NOT NULL DEFAULT ''");
+        }
+        for (String column : new String[]{"catalog_id", "caption", "credit"}) {
+            db.execSQL("ALTER TABLE chapters ADD COLUMN " + column + " TEXT NOT NULL DEFAULT ''");
+        }
+        db.execSQL("CREATE UNIQUE INDEX catalog_episode ON chapters(series_id,catalog_id) WHERE catalog_id<>''");
+        db.execSQL("CREATE TABLE downloads(id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            + "series_id INTEGER NOT NULL REFERENCES series(id) ON DELETE CASCADE,"
+            + "episode_id TEXT NOT NULL,number TEXT NOT NULL,caption TEXT NOT NULL,url TEXT NOT NULL,credit TEXT NOT NULL,"
+            + "bulk INTEGER NOT NULL,state INTEGER NOT NULL DEFAULT 0,current_page INTEGER NOT NULL DEFAULT 0,"
+            + "total_pages INTEGER NOT NULL DEFAULT 0,error TEXT NOT NULL DEFAULT '',UNIQUE(series_id,episode_id))");
+    }
+
+    @Test public void migrateV1LibraryWithRealArchive() throws Exception {checkLegacyUpgrade(1);}
+    @Test public void migrateV2LibraryAndPersistentQueue() throws Exception {checkLegacyUpgrade(2);}
+
+    private static void checkLegacyUpgrade(int version) throws Exception {
+        try(Fixture fixture=new Fixture()) {
+            File archive=cbz();
+            try {
+                ImportFiles.Staged staged=ImportFiles.inspectArchive(archive,"Legacy.cbz");
+                File folder=new File(fixture.root,"12345678-1234-4321-8765-123456789abc");
+                assertTrue(folder.mkdirs());
+                File content=new File(folder,"chapter.cbz");
+                java.nio.file.Files.copy(archive.toPath(),content.toPath());
+                try(FileOutputStream cover=new FileOutputStream(new File(folder,"cover.jpg"))) {
+                    cover.write(staged.thumbnail);
+                }
+                Bookmark position=new Bookmark(new File(folder,"position"));
+                position.save(1,.25,42,1.25);
+                position.flush();
+                File database=fixture.context.getDatabasePath(fixture.name);
+                database.getParentFile().mkdirs();
+                try(android.database.sqlite.SQLiteDatabase db=android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(database,null)) {
+                    db.setForeignKeyConstraintsEnabled(true);
+                    legacyV1(db);
+                    if(version==2) legacyV2(db);
+                    db.execSQL("INSERT INTO series(id,title,key) VALUES(1,'Legacy','legacy')");
+                    db.execSQL("INSERT INTO aliases(key,series_id) VALUES('legacy alias',1)");
+                    db.execSQL("INSERT INTO chapters(id,series_id,number,number_text,source,directory,digest,format,pages,opened,done)"
+                        +" VALUES(7,1,1,'1','Legacy.cbz','12345678-1234-4321-8765-123456789abc',?,'cbz',3,123,1)",new Object[]{staged.digest});
+                    db.execSQL("INSERT INTO reading_day(chapter_id,day,ms) VALUES(7,'2026-11-28',1700)");
+                    if(version==2) {
+                        db.execSQL("INSERT INTO series(id,title,key,catalog_provider,catalog_id,catalog_url) VALUES(2,'Catalogue','@catalog/xkcd:runtime-fixture','xkcd','runtime-fixture','https://xkcd.com/')");
+                        db.execSQL("INSERT INTO downloads(id,series_id,episode_id,number,caption,url,credit,bulk,state,current_page,total_pages,error)"
+                            +" VALUES(11,2,'2','2','Chapter 2','https://xkcd.com/2/','',0,2,0,0,'access')");
+                        db.execSQL("INSERT INTO downloads(id,series_id,episode_id,number,caption,url,credit,bulk,state,current_page,total_pages,error)"
+                            +" VALUES(12,2,'3','3','Chapter 3','https://xkcd.com/3/','',1,1,2,3,'')");
+                    }
+                    db.setVersion(version);
+                }
+                assertEquals(3,fixture.shelf.getWritableDatabase().getVersion());
+                ShelfDb.Chapter chapter=fixture.shelf.chapter(7);
+                assertNotNull(chapter);
+                assertEquals(123L,chapter.opened);
+                assertEquals(staged.digest,chapter.digest);
+                assertTrue("Migrated archive must remain available",chapter.available(fixture.root));
+                assertPosition(fixture.shelf,chapter);
+                assertEquals("Legacy",fixture.shelf.suggestedTitle("legacy alias"));
+                try(MangaDocument document=MangaDocument.openRegistered(chapter.file(fixture.root),chapter.format,chapter.digest,chapter.pages)) {
+                    assertTile(document,1,Color.GREEN);
+                }
+                CatalogQueue queue=new CatalogQueue(fixture.shelf);
+                if(version==2) {
+                    assertEquals(2,queue.jobs(2).size());
+                    queue.resetRunning();
+                    assertNull(queue.next(false));
+                    for(CatalogQueue.Job job:queue.jobs(2)) {
+                        assertEquals("",job.diagnostic);
+                        if(job.id==11) {
+                            assertEquals(CatalogQueue.FAILED,job.state);
+                            assertEquals(CatalogQueue.ACCESS,job.error);
+                        } else {
+                            assertEquals(12L,job.id);
+                            assertEquals(CatalogQueue.QUEUED,job.state);
+                            assertEquals(0,job.current);
+                            assertTrue(job.bulk);
+                        }
+                    }
+                    CatalogQueue.Job job=queue.next(true);
+                    assertNotNull(job);
+                    assertEquals(12L,job.id);
+                    queue.fail(job.id,CatalogQueue.FILE,"v1|page|2|0|bad_image");
+                    fixture.shelf.close();
+                    try(ShelfDb reopened=new ShelfDb(fixture.context,fixture.name,fixture.root)) {
+                        assertPosition(reopened,reopened.chapter(7));
+                        boolean found=false;
+                        for(CatalogQueue.Job failed:new CatalogQueue(reopened).jobs(2)) {
+                            if(failed.id==12) {
+                                assertEquals("v1|page|2|0|bad_image",failed.diagnostic);
+                                found=true;
+                            }
+                        }
+                        assertTrue(found);
+                    }
+                } else {
+                    long series=queue.enqueue(CATALOG,Collections.singletonList(EPISODE),false);
+                    assertEquals(1,queue.jobs(series).size());
+                    assertNotNull(queue.next(false));
+                }
+            } finally {archive.delete();}
+        }
+    }
+
     @Test public void actualCbzRenderAndPersistentIndex() throws Exception {
         try(Fixture fixture=new Fixture()) {
             ShelfDb.Chapter chapter=addCbz(fixture);

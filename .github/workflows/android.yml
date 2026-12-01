@@ -61,8 +61,8 @@ jobs:
             exit 1
           fi
           "$sdk/zipalign" -c -p 4 out/release-input/Panelume-unsigned.apk
-          "$sdk/aapt2" dump badging out/release-input/Panelume-unsigned.apk | grep "^package: name='dev.panelume.reader.next' versionCode='24' versionName='0.3.8'"
-          if bash tools/verify-release-apk.sh out/Panelume-0.3.8.apk 24 0.3.8 > out/rejection.log 2>&1; then
+          "$sdk/aapt2" dump badging out/release-input/Panelume-unsigned.apk | grep "^package: name='dev.panelume.reader.next' versionCode='25' versionName='0.3.9'"
+          if bash tools/verify-release-apk.sh out/Panelume-0.3.9.apk 25 0.3.9 > out/rejection.log 2>&1; then
             echo "Debug APK incorrectly accepted as a release" >&2
             exit 1
           fi
@@ -75,8 +75,8 @@ jobs:
       - name: Upload debug APK (not a public release)
         uses: actions/upload-artifact@v4
         with:
-          name: panelume-0.3.8-ci-apk
-          path: out/Panelume-0.3.8.apk
+          name: panelume-0.3.9-ci-apk
+          path: out/Panelume-0.3.9.apk
           if-no-files-found: error
           retention-days: 7
       - name: Upload unsigned release signing input
@@ -93,7 +93,7 @@ jobs:
           mkdir -p out/signing-tools
           cp "$sdk/lib/apksigner.jar" out/signing-tools/
           java -jar out/signing-tools/apksigner.jar version
-          java -jar out/signing-tools/apksigner.jar verify --verbose out/Panelume-0.3.8.apk
+          java -jar out/signing-tools/apksigner.jar verify --verbose out/Panelume-0.3.9.apk
           (
             cd out/signing-tools
             sha256sum apksigner.jar > SHA256SUMS.txt

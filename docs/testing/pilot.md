@@ -104,3 +104,8 @@ Also verify successor lookup when the current exact release is an alternative ra
 ## Preferred translation team (candidate)
 
 Select a team in an Atsumaru catalogue, leave and reopen the title, and verify the preference persists. Check another title has its own setting. Verify the selected team is used for bulk download and the next chapter when offered; an absent group falls back to the automatic choice. Explicit chapter picker remains available; changing the preference must not cancel jobs, delete archives or change reading history. Reset to Automatic. Device-local preference is not part of portable backup.
+
+
+## 0.3.9 upgrade candidate
+
+The API 28/35 runtime suite now includes legacy v1/v2 schema fixtures with a real CBZ, bookmark and statistics, plus v2 interrupted and failed queue entries. These tests are not signed APK upgrades on a physical device. Retest the original signed upgrade on the user's existing library without uninstalling; verify translation selection and failed-job diagnostic sharing. Do not claim issue #34 fixed without actual chapter evidence.
