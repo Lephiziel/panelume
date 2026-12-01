@@ -139,9 +139,13 @@ Panelume is an ad-free Android reader for manhwa, manga, manhua, webtoons and co
 
 - Package merged next-chapter handoff, grouped translation chooser and persistent team preference. VersionCode 24. [Signed preview](https://github.com/Lephiziel/panelume/releases/tag/v0.3.8) published from f703c878e8c52d6627013146ee0ded737438be84; original certificate and release asset digest verified. Physical retest remains pending. Do not mark the reported chapter 3 download failure resolved without device evidence.
 
-## Download failure diagnostics — candidate
+## Download failure diagnostics — merged
 
-- Preserve the existing download retry/access policy while recording bounded stage, page index and HTTP/error codes in a new additive SQLite v3 column. The failed-job menu offers voluntary sharing of the release identifier and codes; never includes image URLs, paths, exception text or credentials. Migration and regression tests added. Issue #34 still requires actual evidence.
+- Preserve the existing download retry/access policy while recording bounded stage, page index and HTTP/error codes in a new additive SQLite v3 column. The failed-job menu offers voluntary sharing of the release identifier and codes; never includes image URLs, paths, exception text or credentials. Migration and regression tests passed on main; Issue #34 still requires actual evidence.
+
+## 0.3.9 preview candidate — migration gate
+
+- Add native runtime tests on API 28/35 for frozen v1 and v2 database schemas, including real archive, bookmark, reading time, legacy queue recovery and diagnostic persistence after reopening. Release CI and physical signed upgrade remain pending; do not promote stable yet.
 
 ## Priorities
 

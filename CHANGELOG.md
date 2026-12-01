@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.9 (candidate; not yet released)
+
+- Show bounded stage, page number and HTTP/error codes for failed downloads; optionally share the release identifier and diagnostic codes, without URLs or exception text.
+- Add SQLite v3 diagnostic column; retain queue, archive identity and reading progress. Add native v1/v2 upgrade regression coverage with real CBZ rendering and persisted queue state.
+- Version code 25. Build, emulator, signing and physical-device upgrade gates apply. Issue #34 remains open.
+
 ## 0.3.8 (preview)
 
 - Preserve explicit next-chapter handoff during catalogue recreation and open the exact cached release without waiting for the live feed.
