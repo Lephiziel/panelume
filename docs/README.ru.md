@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <small>Последняя preview-версия: <a href="https://github.com/Lephiziel/panelume/releases/tag/v0.3.8">Panelume 0.3.8</a> (предварительный выпуск; стабильная версия — 0.2.9).</small>
+  <small>Последняя preview-версия: <a href="https://github.com/Lephiziel/panelume/releases/tag/v0.3.9">Panelume 0.3.9</a> (предварительный выпуск; стабильная версия — 0.2.9).</small>
 </p>
 
 ## Как начать читать

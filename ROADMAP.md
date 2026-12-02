@@ -143,15 +143,15 @@ Panelume is an ad-free Android reader for manhwa, manga, manhua, webtoons and co
 
 - Preserve the existing download retry/access policy while recording bounded stage, page index and HTTP/error codes in a new additive SQLite v3 column. The failed-job menu offers voluntary sharing of the release identifier and codes; never includes image URLs, paths, exception text or credentials. Migration and regression tests passed on main; Issue #34 still requires actual evidence.
 
-## 0.3.9 preview candidate — migration gate
+## 0.3.9 preview — migration gate
 
-- Add native runtime tests on API 28/35 for frozen v1 and v2 database schemas, including real archive, bookmark, reading time, legacy queue recovery and diagnostic persistence after reopening. Release CI and physical signed upgrade remain pending; do not promote stable yet.
+- Add native runtime tests on API 28/35 for frozen v1 and v2 database schemas, including real archive, bookmark, reading time, legacy queue recovery and diagnostic persistence after reopening. [Signed preview](https://github.com/Lephiziel/panelume/releases/tag/v0.3.9) published from source commit `ff3660c5f35bab10c012195fdef9a5bf77edc3a3`. Build and API 28/35 runtime CI passed, including legacy migration fixtures. Original certificate, APK v2/v3 and both published APK hashes verified. Physical signed upgrade remains pending; do not promote stable yet.
 
 ## Priorities
 
 | Stage | What readers can expect us to work on |
 | :-- | :-- |
-| **Now** | P0: re-test next-chapter preparation, Atsumaru translation selection and saved progress on 0.3.8; extend physical-device coverage beyond the initial OnePlus 10 Pro checks, especially signed upgrades, offline reading and interrupted downloads. |
+| **Now** | P0: re-test next-chapter preparation, Atsumaru translation selection and saved progress on 0.3.9; extend physical-device coverage beyond the initial OnePlus 10 Pro checks, especially signed upgrades, offline reading and interrupted downloads. |
 | **Next** | Collect pilot first-panel latency, live catalogue availability and next-chapter preparation results. Decide whether online streaming is justified only after measuring the current download-to-first-panel path. |
 | **After that** | Complete physical-device verification of portable library restore (0.2.10–0.2.11 previews) and offline storage eviction/restore (0.2.12–0.2.13 previews); fix any recovery regressions before promoting a newer stable release. |
 | **Exploring** | A right-to-left page mode for manga, faster online chapter opening and better ways to move between chapters. |

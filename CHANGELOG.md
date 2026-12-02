@@ -1,10 +1,10 @@
 # Changelog
 
-## 0.3.9 (candidate; not yet released)
+## 0.3.9 (preview)
 
 - Show bounded stage, page number and HTTP/error codes for failed downloads; optionally share the release identifier and diagnostic codes, without URLs or exception text.
 - Add SQLite v3 diagnostic column; retain queue, archive identity and reading progress. Add native v1/v2 upgrade regression coverage with real CBZ rendering and persisted queue state.
-- Version code 25. Build, emulator, signing and physical-device upgrade gates apply. Issue #34 remains open.
+- Version code 25. [Signed preview](https://github.com/Lephiziel/panelume/releases/tag/v0.3.9) published after build and API 28/35 runtime CI passed. Original certificate, APK v2/v3 and published asset SHA-256 verified. Physical signed upgrade and issue #34 remain unverified.
 
 ## 0.3.8 (preview)
 
