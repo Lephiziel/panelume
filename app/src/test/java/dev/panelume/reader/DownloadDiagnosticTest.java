@@ -25,6 +25,7 @@ public final class DownloadDiagnosticTest {
         assertEquals("v1|metadata|0|403|http",attempt.failure(Fault.http(403)));
         assertEquals(R.string.access_required,Fault.http(403).message);
         assertEquals(R.string.source_limit,Fault.http(429).message);
+        assertEquals("v1|metadata|0|0|page_metadata",attempt.failure(new Fault(R.string.page_metadata_invalid)));
         attempt.at("page",7);
         assertEquals("v1|page|7|0|bad_image",attempt.failure(new Fault(R.string.bad_image)));
         assertEquals("v1|page|7|0|io",attempt.failure(new java.io.IOException("https://secret.example/private")));

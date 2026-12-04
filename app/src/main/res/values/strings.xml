@@ -269,4 +269,5 @@
     <string name="download_stage_archive">Archive creation</string>
     <string name="download_stage_inspect">Archive validation</string>
     <string name="download_stage_register">Library registration</string>
+    <string name="page_metadata_invalid">The chapter contains missing or conflicting page metadata.</string>
 </resources>

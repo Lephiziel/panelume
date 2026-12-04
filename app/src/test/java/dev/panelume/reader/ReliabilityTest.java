@@ -93,6 +93,39 @@ public final class ReliabilityTest {
         assertTrue(pages.get(0).endsWith("one.jpg"));
     }
 
+    @Test public void atsumaruPageMetadataNeverSilentlyDropsConflictingImages() throws Exception {
+        AtsumaruSource source=new AtsumaruSource(new FixtureHttp());
+        String prefix="{\"readChapter\":{\"pages\":[", suffix="]}}";
+        assertEquals(Arrays.asList("https://cdn.atsu.moe/a.jpg","https://cdn.atsu.moe/b.jpg"),
+            source.pageLinks(prefix+"{\"image\":\"a.jpg\"},{\"image\":\"b.jpg\"}"+suffix));
+        assertEquals(Arrays.asList("https://cdn.atsu.moe/a.jpg","https://cdn.atsu.moe/b.jpg"),
+            source.pageLinks(prefix+"{\"number\":2,\"image\":\"b.jpg\"},{\"number\":1,\"image\":\"a.jpg\"}"+suffix));
+        assertEquals(Collections.singletonList("https://cdn.atsu.moe/a.jpg"),
+            source.pageLinks(prefix+"{\"number\":1,\"image\":\"a.jpg\"},{\"number\":1,\"image\":\"a.jpg\"}"+suffix));
+        for(String invalid:Arrays.asList(
+            "{\"number\":1,\"image\":\"a.jpg\"},{\"number\":1,\"image\":\"b.jpg\"}",
+            "{\"number\":1,\"image\":\"a.jpg\"},{\"image\":\"b.jpg\"}",
+            "{\"number\":1,\"image\":\"a.jpg\"},{\"number\":2}",
+            "{\"number\":1.5,\"image\":\"a.jpg\"}",
+            "{\"image\":null}",
+            "null")) {
+            try {
+                source.pageLinks(prefix+invalid+suffix);
+                fail("Invalid metadata accepted");
+            } catch(Fault fault) {assertEquals(R.string.page_metadata_invalid,fault.message);}
+        }
+        rejects(()->source.pageLinks(prefix+"{\"image\":\"https://other.invalid/a.jpg\"}"+suffix));
+    }
+
+    @Test public void failedTranslationLookupRequiresExactRelease() throws Exception {
+        AtsumaruSource source=new AtsumaruSource(new FixtureHttp());
+        List<CatalogSource.Episode> feed=source.chapterList("{\"chapters\":[{\"id\":\"aa\",\"number\":3},{\"id\":\"bb\",\"number\":3},{\"id\":\"cc\",\"number\":4}]}","demo");
+        assertSame(feed.get(0),CatalogActivity.alternativeRow(feed,"demo/bb"));
+        assertNull(CatalogActivity.alternativeRow(feed,"demo/cc"));
+        assertNull(CatalogActivity.alternativeRow(feed,"demo/unknown"));
+        assertNull(CatalogActivity.alternativeRow(feed,""));
+    }
+
     @Test public void atsumaruGroupsNormalizedNumbersAndKeepsExistingIdentity() throws Exception {
         AtsumaruSource source = new AtsumaruSource(new FixtureHttp());
         String body = "{\"chapters\":[{\"id\":\"zz\",\"number\":\"1.0\"},{\"id\":\"aa\",\"number\":1},"

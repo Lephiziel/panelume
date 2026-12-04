@@ -271,4 +271,5 @@
     <string name="download_stage_archive">Создание архива</string>
     <string name="download_stage_inspect">Проверка архива</string>
     <string name="download_stage_register">Сохранение в библиотеку</string>
+    <string name="page_metadata_invalid">В данных главы отсутствуют страницы или есть противоречивые номера.</string>
 </resources>
