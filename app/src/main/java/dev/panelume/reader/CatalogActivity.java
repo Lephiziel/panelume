@@ -40,6 +40,8 @@ public final class CatalogActivity extends PanelumeActivity {
     private TextView readNow;
     private TextView openingStatus;
     private TextView openingAction;
+    private TextView openingAlternatives;
+    private TextView openingDiagnostic;
     private TextView openingCancel;
     private TextView download;
     private TextView teamPreference;
@@ -209,6 +211,19 @@ public final class CatalogActivity extends PanelumeActivity {
             if (episode != null) open(episode);
         });
         Ui.add(page, openingAction, Ui.FILL, Ui.WRAP);
+        openingAlternatives=Ui.button(this,getString(R.string.translation_choose),false,()->{
+            CatalogSource.Episode row=alternativeRow(episodes,awaiting);
+            if(row!=null) chooseRelease(row);
+        });
+        Ui.add(page,openingAlternatives,Ui.FILL,Ui.WRAP);
+        openingDiagnostic=Ui.button(this,getString(R.string.download_share_diagnostic),false,()->{
+            CatalogQueue.Job job=jobs.get(awaiting);
+            if(job==null || job.state!=CatalogQueue.FAILED) return;
+            Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT,DownloadDiagnostic.report(this,job));
+            startActivity(Intent.createChooser(share,getString(R.string.download_share_diagnostic)));
+        });
+        Ui.add(page,openingDiagnostic,Ui.FILL,Ui.WRAP);
         openingCancel = Ui.button(this, getString(R.string.cancel_download), false, () -> {
             CatalogQueue.Job job = jobs.get(awaiting);
             if (job != null && job.state != CatalogQueue.FAILED) queue.cancel(job.id);
@@ -364,6 +379,13 @@ public final class CatalogActivity extends PanelumeActivity {
         }
     }
 
+    static CatalogSource.Episode alternativeRow(List<CatalogSource.Episode> feed,String id) {
+        if(id.isEmpty()) return null;
+        for(CatalogSource.Episode row:feed)
+            if(row.releases().size()>1 && row.release(id)!=null) return row;
+        return null;
+    }
+
     private CatalogSource.Episode awaitingEpisode() {
         for (CatalogSource.Episode row : episodes) {
             CatalogSource.Episode episode=row.release(awaiting);
@@ -407,6 +429,8 @@ public final class CatalogActivity extends PanelumeActivity {
         boolean failedOpening = activeOpening && opening.state == CatalogQueue.FAILED;
         openingStatus.setVisibility(activeOpening ? View.VISIBLE : View.GONE);
         openingAction.setVisibility(failedOpening ? View.VISIBLE : View.GONE);
+        openingAlternatives.setVisibility(failedOpening && alternativeRow(episodes,awaiting)!=null?View.VISIBLE:View.GONE);
+        openingDiagnostic.setVisibility(failedOpening?View.VISIBLE:View.GONE);
         openingCancel.setVisibility(activeOpening ? View.VISIBLE : View.GONE);
         if (activeOpening) {
             openingStatus.setText(getString(R.string.opening_status, label(this, opening.episode),

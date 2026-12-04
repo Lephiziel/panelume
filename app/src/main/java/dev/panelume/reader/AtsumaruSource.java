@@ -218,12 +218,31 @@ final class AtsumaruSource implements CatalogSource {
         try {
             JSONArray pages = new JSONObject(body).getJSONObject("readChapter").getJSONArray("pages");
             Map<Integer, String> indexed = new LinkedHashMap<>();
+            Boolean numbered=null;
             for (int i = 0; i < pages.length(); i++) {
-                JSONObject page = pages.getJSONObject(i);
-                String image = asset(page.optString("image"), false);
-                if (image.isEmpty()) continue;
-                CatalogHttp.check(image, this::imageHost);
-                indexed.putIfAbsent(page.optInt("number", i), image);
+                JSONObject page=pages.optJSONObject(i);
+                if(page==null) throw new Fault(R.string.page_metadata_invalid);
+                Object raw=page.opt("image");
+                if(!(raw instanceof String)) throw new Fault(R.string.page_metadata_invalid);
+                String image=asset((String)raw,false);
+                if(image.isEmpty()) throw new Fault(R.string.page_metadata_invalid);
+                CatalogHttp.check(image,this::imageHost);
+                boolean hasNumber=!page.isNull("number");
+                if(numbered==null) numbered=hasNumber;
+                else if(numbered!=hasNumber) throw new Fault(R.string.page_metadata_invalid);
+                int number=i;
+                if(hasNumber) {
+                    try {
+                        number=new BigDecimal(page.getString("number")).intValueExact();
+                        if(number<0) throw new ArithmeticException("negative");
+                    } catch(NumberFormatException | ArithmeticException invalid) {
+                        throw new Fault(R.string.page_metadata_invalid);
+                    }
+                }
+                // Do not silently drop a different image assigned to an existing index.
+                String previous=indexed.putIfAbsent(number,image);
+                if(previous!=null && !previous.equals(image))
+                    throw new Fault(R.string.page_metadata_invalid);
             }
             List<Integer> indices = new ArrayList<>(indexed.keySet());
             Collections.sort(indices);

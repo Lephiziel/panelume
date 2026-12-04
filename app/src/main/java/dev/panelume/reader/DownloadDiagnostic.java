@@ -13,7 +13,7 @@ final class DownloadDiagnostic {
     static boolean valid(String value) {
         if(value==null) return false;
         if(value.isEmpty()) return true;
-        return value.length()<=100 && value.matches("v1\\|(metadata|page|archive|inspect|register)\\|[0-9]{1,4}\\|[0-9]{1,3}\\|(http|dns|timeout|connect|bad_image|image_limit|file_limit|source_response|empty|page_limit|unsafe_url|layout_changed|cancelled|io|internal)");
+        return value.length()<=100 && value.matches("v1\\|(metadata|page|archive|inspect|register)\\|[0-9]{1,4}\\|[0-9]{1,3}\\|(http|dns|timeout|connect|bad_image|image_limit|file_limit|source_response|page_metadata|empty|page_limit|unsafe_url|layout_changed|cancelled|io|internal)");
     }
 
     static final class Attempt {
@@ -32,6 +32,7 @@ final class DownloadDiagnostic {
                 if(message==R.string.bad_image) reason="bad_image";
                 else if(message==R.string.image_limit) reason="image_limit";
                 else if(message==R.string.file_limit) reason="file_limit";
+                else if(message==R.string.page_metadata_invalid) reason="page_metadata";
                 else if(message==R.string.empty_chapter) reason="empty";
                 else if(message==R.string.page_limit) reason="page_limit";
                 else if(message==R.string.bad_url || message==R.string.bad_redirect || message==R.string.redirect_limit) reason="unsafe_url";
@@ -55,7 +56,8 @@ final class DownloadDiagnostic {
             case "inspect":stage=context.getString(R.string.download_stage_inspect);break;
             default:stage=context.getString(R.string.download_stage_register);
         }
-        return stage+" · "+(!parts[3].equals("0")?"HTTP "+parts[3]:parts[4]);
+        String reason="page_metadata".equals(parts[4])?context.getString(R.string.page_metadata_invalid):parts[4];
+        return stage+" · "+(!parts[3].equals("0")?"HTTP "+parts[3]:reason);
     }
 
     private static String safeId(String id) {
