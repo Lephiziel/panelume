@@ -111,6 +111,10 @@ Select a team in an Atsumaru catalogue, leave and reopen the title, and verify t
 The API 28/35 runtime suite now includes legacy v1/v2 schema fixtures with a real CBZ, bookmark and statistics, plus v2 interrupted and failed queue entries. These tests are not signed APK upgrades on a physical device. Retest the original signed upgrade on the user's existing library without uninstalling; verify translation selection and failed-job diagnostic sharing. Do not claim issue #34 fixed without actual chapter evidence.
 
 
-## Chapter metadata integrity (candidate)
+## Chapter metadata integrity (merged, pending physical retest)
 
 When a chapter fails, use the catalogue's translation chooser to select an alternative exact release, or share its diagnostic. No automatic substitution of another release. Fixtures cover missing images, conflicting indices, mixed numbered/unnumbered entries and exact duplicate entries. The live chapter 3 problem remains open pending evidence.
+
+## 0.3.10 preview candidate
+
+Install the signed preview over 0.3.9 without uninstalling. Check existing downloads and reading history, then retry the exact chapter 3 release; if it fails, choose another available translation or share the bounded diagnostic from the catalogue. Do not mark the original release fixed without a successful retest.
