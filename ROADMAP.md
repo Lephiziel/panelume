@@ -147,9 +147,13 @@ Panelume is an ad-free Android reader for manhwa, manga, manhua, webtoons and co
 
 - Add native runtime tests on API 28/35 for frozen v1 and v2 database schemas, including real archive, bookmark, reading time, legacy queue recovery and diagnostic persistence after reopening. [Signed preview](https://github.com/Lephiziel/panelume/releases/tag/v0.3.9) published from source commit `ff3660c5f35bab10c012195fdef9a5bf77edc3a3`. Build and API 28/35 runtime CI passed, including legacy migration fixtures. Original certificate, APK v2/v3 and both published APK hashes verified. Physical signed upgrade remains pending; do not promote stable yet.
 
-## Chapter metadata integrity — candidate
+## Chapter metadata integrity — merged
 
-- Reject incomplete or contradictory Atsumaru page metadata rather than registering a silently truncated archive. Preserve existing explicit page ordering and unnumbered feed ordering; identical repeated index/image entries remain deduplicated. Add direct translation choice and diagnostic sharing from a failed chapter opening. These synthetic regressions do not establish the live cause of issue #34.
+- Reject incomplete or contradictory Atsumaru page metadata rather than registering a silently truncated archive. Preserve existing explicit page ordering and unnumbered feed ordering; identical repeated index/image entries remain deduplicated. Add direct translation choice and diagnostic sharing from a failed chapter opening. Build and runtime CI passed on main a42d8cffe925239bf982e432cd577738f62286b4. These synthetic regressions do not establish the live cause of issue #34.
+
+## 0.3.10 preview candidate
+
+- Package the merged integrity and failure recovery improvements with versionCode 26. Release and physical signed upgrade gates remain open.
 
 ## Priorities
 

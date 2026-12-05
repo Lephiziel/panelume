@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.10 (candidate; not yet released)
+
+- Reject missing or contradictory Atsumaru page metadata instead of silently saving incomplete chapters; retain deterministic page order and identical duplicate handling.
+- Offer explicit translation alternatives and voluntary diagnostic sharing directly from a failed catalogue opening.
+- Version code 26; no new database migration. Synthetic regression tests passed for the changes on main. Candidate CI, original signing and physical retest remain required. Issue #34 is not confirmed fixed.
+
 ## 0.3.9 (preview)
 
 - Show bounded stage, page number and HTTP/error codes for failed downloads; optionally share the release identifier and diagnostic codes, without URLs or exception text.
