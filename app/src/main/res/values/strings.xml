@@ -270,4 +270,16 @@
     <string name="download_stage_inspect">Archive validation</string>
     <string name="download_stage_register">Library registration</string>
     <string name="page_metadata_invalid">The chapter contains missing or conflicting page metadata.</string>
+    <string name="chapter_other_sources">Find chapter in other sources</string>
+    <string name="chapter_other_sources_hint">Hold to find alternatives</string>
+    <string name="chapter_alternative_title">%1$s · Chapter %2$s</string>
+    <string name="chapter_alternative_note">Choose a result to open it. Numbering and translations may differ; progress stays separate.</string>
+    <string name="chapter_official_webtoon">WEBTOON · Episode %1$s (official website)</string>
+    <string name="chapter_source_searching">%1$s · Searching…</string>
+    <string name="chapter_source_unavailable">%1$s · Search unavailable</string>
+    <string name="chapter_source_no_match">%1$s · No exact title match</string>
+    <string name="chapter_source_title_only">%1$s · %2$s — chapter not verified</string>
+    <string name="chapter_source_match">%1$s · %2$s — %3$s</string>
+    <string name="chapter_publisher_catalogs">More publisher catalogs (browser search)</string>
+    <string name="chapter_publisher_browser">Search %1$s in browser</string>
 </resources>

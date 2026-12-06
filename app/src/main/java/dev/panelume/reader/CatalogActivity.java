@@ -41,6 +41,8 @@ public final class CatalogActivity extends PanelumeActivity {
     private TextView openingStatus;
     private TextView openingAction;
     private TextView openingAlternatives;
+    private TextView openingOtherSources;
+    private android.app.AlertDialog alternativesDialog;
     private TextView openingDiagnostic;
     private TextView openingCancel;
     private TextView download;
@@ -164,6 +166,12 @@ public final class CatalogActivity extends PanelumeActivity {
             int index = position - list.getHeaderViewsCount();
             if (index >= 0 && index < episodes.size()) chooseRelease(episodes.get(index));
         });
+        list.setOnItemLongClickListener((parent,view,position,id)->{
+            int index=position-list.getHeaderViewsCount();
+            if(index<0 || index>=episodes.size()) return false;
+            findAlternatives(episodes.get(index));
+            return true;
+        });
         root.addView(list, new LinearLayout.LayoutParams(Ui.FILL, 0, 1));
         Ui.enter(list, 8, 0);
     }
@@ -216,6 +224,11 @@ public final class CatalogActivity extends PanelumeActivity {
             if(row!=null) chooseRelease(row);
         });
         Ui.add(page,openingAlternatives,Ui.FILL,Ui.WRAP);
+        openingOtherSources=Ui.button(this,getString(R.string.chapter_other_sources),false,()->{
+            CatalogSource.Episode episode=awaitingEpisode();
+            if(episode!=null) findAlternatives(episode);
+        });
+        Ui.add(page,openingOtherSources,Ui.FILL,Ui.WRAP);
         openingDiagnostic=Ui.button(this,getString(R.string.download_share_diagnostic),false,()->{
             CatalogQueue.Job job=jobs.get(awaiting);
             if(job==null || job.state!=CatalogQueue.FAILED) return;
@@ -431,6 +444,7 @@ public final class CatalogActivity extends PanelumeActivity {
         openingAction.setVisibility(failedOpening ? View.VISIBLE : View.GONE);
         openingAlternatives.setVisibility(failedOpening && alternativeRow(episodes,awaiting)!=null?View.VISIBLE:View.GONE);
         openingDiagnostic.setVisibility(failedOpening?View.VISIBLE:View.GONE);
+        openingOtherSources.setVisibility(failedOpening?View.VISIBLE:View.GONE);
         openingCancel.setVisibility(activeOpening ? View.VISIBLE : View.GONE);
         if (activeOpening) {
             openingStatus.setText(getString(R.string.opening_status, label(this, opening.episode),
@@ -482,6 +496,88 @@ public final class CatalogActivity extends PanelumeActivity {
             rows.notifyDataSetChanged();
             updateHeader();
         }
+    }
+
+    private void findAlternatives(CatalogSource.Episode episode) {
+        if(closed || isFinishing() || alternativesDialog!=null) return;
+        String chapter=ChapterAlternatives.number(title.provider,episode);
+        String query=title.name;
+        android.widget.ScrollView scroll=new android.widget.ScrollView(this);
+        LinearLayout content=Ui.column(this);
+        Ui.pad(content,16,8,16,12);
+        scroll.addView(content);
+        Ui.add(content,Ui.label(this,getString(R.string.chapter_alternative_note),13,Ui.MUTED),Ui.FILL,Ui.WRAP);
+        android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this)
+            .setTitle(chapter.isEmpty()?query:getString(R.string.chapter_alternative_title,query,chapter))
+            .setView(scroll).setNegativeButton(R.string.cancel,null).create();
+        alternativesDialog=dialog;
+        ExecutorService searches=Executors.newFixedThreadPool(3);
+        dialog.setOnDismissListener(d->{
+            searches.shutdownNow();
+            if(alternativesDialog==dialog) alternativesDialog=null;
+        });
+        String official=ChapterAlternatives.officialChapter(query,chapter,title.provider);
+        if(!official.isEmpty()) {
+            Ui.add(content,Ui.button(this,getString(R.string.chapter_official_webtoon,chapter),false,()->{
+                dialog.dismiss();
+                external(this,CatalogSource.named("webtoon"),official);
+            }),Ui.FILL,Ui.WRAP);
+        }
+        for(CatalogSource other:ChapterAlternatives.sources(title.provider)) {
+            Ui.gap(content,8);
+            LinearLayout section=Ui.column(this);
+            Ui.add(content,section,Ui.FILL,Ui.WRAP);
+            Ui.add(section,Ui.label(this,getString(R.string.chapter_source_searching,other.name()),14,Ui.MUTED),Ui.FILL,Ui.WRAP);
+            searches.execute(()->{
+                List<ChapterAlternatives.Match> matches;
+                boolean failed=false;
+                try {matches=ChapterAlternatives.find(other,query,chapter);}
+                catch(IOException | RuntimeException unavailable) {matches=Collections.emptyList();failed=true;}
+                final List<ChapterAlternatives.Match> found=matches;
+                final boolean unavailable=failed;
+                main.post(()->{
+                    if(closed || alternativesDialog!=dialog || !dialog.isShowing()) return;
+                    section.removeAllViews();
+                    if(found.isEmpty()) {
+                        Ui.add(section,Ui.label(this,getString(unavailable?R.string.chapter_source_unavailable:R.string.chapter_source_no_match,
+                            other.name()),14,Ui.MUTED),Ui.FILL,Ui.WRAP);
+                        return;
+                    }
+                    for(ChapterAlternatives.Match match:found) {
+                        String label=match.episode==null
+                            ?getString(R.string.chapter_source_title_only,other.name(),match.title.name)
+                            :getString(R.string.chapter_source_match,other.name(),match.title.name,
+                                label(this,match.episode)+(match.episode.credit.isEmpty()?"":" · "+match.episode.credit));
+                        Ui.add(section,Ui.button(this,label,false,()->{
+                            dialog.dismiss();
+                            if(match.episode!=null && match.episode.external) {
+                                external(this,other,match.episode.url);
+                                return;
+                            }
+                            // Separate catalogue and release identity: no implicit progress merge.
+                            Intent target=intent(this,match.title);
+                            if(match.episode!=null) target.putExtra("requested_episode",match.episode.id)
+                                .putExtra("requested_since",android.os.SystemClock.elapsedRealtime());
+                            startActivity(target);
+                        }),Ui.FILL,Ui.WRAP);
+                    }
+                });
+            });
+        }
+        Ui.gap(content,12);
+        Ui.add(content,Ui.label(this,getString(R.string.chapter_publisher_catalogs),14,Ui.MUTED),Ui.FILL,Ui.WRAP);
+        for(int i=0;i<ChapterAlternatives.PUBLISHER_NAMES.length;i++) {
+            final int index=i;
+            Ui.add(content,Ui.button(this,getString(R.string.chapter_publisher_browser,ChapterAlternatives.PUBLISHER_NAMES[i]),false,()->{
+                dialog.dismiss();
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(ChapterAlternatives.publisherSearch(index,query))));
+                } catch(android.content.ActivityNotFoundException missing) {
+                    Toast.makeText(this,R.string.source_unavailable,Toast.LENGTH_SHORT).show();
+                }
+            }),Ui.FILL,Ui.WRAP);
+        }
+        dialog.show();
     }
 
     private void chooseRelease(CatalogSource.Episode row) {
@@ -584,6 +680,7 @@ public final class CatalogActivity extends PanelumeActivity {
     @Override protected void onDestroy() {
         closed = true;
         worker.shutdownNow();
+        if(alternativesDialog!=null) alternativesDialog.dismiss();
         main.removeCallbacks(heartbeat);
         super.onDestroy();
     }
@@ -630,6 +727,8 @@ public final class CatalogActivity extends PanelumeActivity {
             if (!episode.credit.isEmpty()) status += (status.isEmpty() ? "" : " · ") + episode.credit;
             if(episode.releases().size()>1) status+=(status.isEmpty()?"":" · ")
                 +getString(R.string.translation_count,episode.releases().size());
+            if(job!=null && job.state==CatalogQueue.FAILED)
+                status+=(status.isEmpty()?"":" · ")+getString(R.string.chapter_other_sources_hint);
             if (!status.isEmpty()) Ui.add(text, Ui.label(CatalogActivity.this, status, 12,
                 stored != null && stored.done ? Ui.MINT : Ui.MUTED), Ui.FILL, Ui.WRAP);
             Ui.weighted(row, text);
