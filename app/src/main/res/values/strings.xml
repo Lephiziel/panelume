@@ -270,4 +270,12 @@
     <string name="download_stage_inspect">Archive validation</string>
     <string name="download_stage_register">Library registration</string>
     <string name="page_metadata_invalid">The chapter contains missing or conflicting page metadata.</string>
+    <string name="other_sources">Find this chapter in other sources</string>
+    <string name="official_catalogs">Official web catalogues (browser)</string>
+    <string name="alternative_browser">Open in browser</string>
+    <string name="alternative_reader">Open in Panelume</string>
+    <string name="alternative_unknown_number">Chapter numbering is unclear. Use the official catalogues to find it manually.</string>
+    <string name="alternative_searching">Searching other sources… Select a matching edition as soon as it appears.</string>
+    <string name="alternative_none">No matching chapter found in the checked sources. Try an official catalogue.</string>
+    <string name="alternative_confirm">Check that the edition and chapter match before opening.</string>
 </resources>

@@ -102,6 +102,10 @@ final class CatalogSearch extends LinearLayout {
         Ui.pad(sourceIssues, 0, 7, 0, 7);
         sourceIssues.setOnClickListener(v -> showIssues());
         Ui.add(heading, sourceIssues, Ui.FILL, Ui.WRAP);
+        Ui.add(heading,Ui.button(activity,activity.getString(R.string.official_catalogs),false,()->{
+            hideKeyboard();
+            OfficialCatalogs.show(activity,query().trim(),"");
+        }),Ui.FILL,Ui.WRAP);
         Ui.gap(heading, 6);
         addView(heading, new LayoutParams(Ui.FILL, Ui.WRAP));
 

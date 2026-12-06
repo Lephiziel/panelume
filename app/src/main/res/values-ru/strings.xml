@@ -272,4 +272,12 @@
     <string name="download_stage_inspect">Проверка архива</string>
     <string name="download_stage_register">Сохранение в библиотеку</string>
     <string name="page_metadata_invalid">В данных главы отсутствуют страницы или есть противоречивые номера.</string>
+    <string name="other_sources">Найти главу в других источниках</string>
+    <string name="official_catalogs">Официальные каталоги (браузер)</string>
+    <string name="alternative_browser">Открыть в браузере</string>
+    <string name="alternative_reader">Открыть в Panelume</string>
+    <string name="alternative_unknown_number">Номер главы неоднозначен. Найдите её вручную в официальных каталогах.</string>
+    <string name="alternative_searching">Ищем в других источниках… Можно выбрать подходящее издание сразу после появления.</string>
+    <string name="alternative_none">В проверенных источниках совпадений нет. Попробуйте официальный каталог.</string>
+    <string name="alternative_confirm">Перед открытием проверьте издание и номер главы.</string>
 </resources>

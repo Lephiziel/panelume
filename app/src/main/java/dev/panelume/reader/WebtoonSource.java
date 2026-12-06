@@ -32,6 +32,8 @@ final class WebtoonSource implements CatalogSource {
         "https://swebtoon-phinf.pstatic.net/20250204_162/1738646049154CFTNt_JPEG/2268.jpg?type=crop540_540";
     private static final String LOSER_ID = "webtoon/3114";
     private static final String LOSER_URL = WEB + "/en/drama/my-life-as-a-loser/list?title_no=3114";
+    private static final String LOSER_2_ID="webtoon/6414";
+    private static final String LOSER_2_URL=WEB+"/en/drama/my-life-as-a-loser-2/list?title_no=6414";
     private final CatalogHttp http;
 
     WebtoonSource(CatalogHttp http) { this.http = http; }
@@ -52,6 +54,9 @@ final class WebtoonSource implements CatalogSource {
     @Override
     public Title knownTitle(String query) {
         Title link = query.startsWith("https://") ? titleLink(query, "", "") : null;
+        if (Names.key(query).equals("my life as a loser 2") || (link!=null && link.id.equals(LOSER_2_ID))) {
+            return new Title(id(),LOSER_2_ID,"My Life as a Loser 2",LOSER_2_URL,"","");
+        }
         if (Names.isViralHit(query) || (link != null && link.id.equals(VIRAL_HIT_ID))) {
             return new Title(id(), VIRAL_HIT_ID, "Viral Hit", VIRAL_HIT_URL, VIRAL_HIT_COVER, "");
         }

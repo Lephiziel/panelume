@@ -41,6 +41,7 @@ public final class CatalogActivity extends PanelumeActivity {
     private TextView openingStatus;
     private TextView openingAction;
     private TextView openingAlternatives;
+    private TextView openingOtherSources;
     private TextView openingDiagnostic;
     private TextView openingCancel;
     private TextView download;
@@ -164,6 +165,12 @@ public final class CatalogActivity extends PanelumeActivity {
             int index = position - list.getHeaderViewsCount();
             if (index >= 0 && index < episodes.size()) chooseRelease(episodes.get(index));
         });
+        list.setOnItemLongClickListener((parent,view,position,id)->{
+            int index=position-list.getHeaderViewsCount();
+            if(index<0||index>=episodes.size()) return false;
+            ChapterAlternatives.show(this,title,episodes.get(index));
+            return true;
+        });
         root.addView(list, new LinearLayout.LayoutParams(Ui.FILL, 0, 1));
         Ui.enter(list, 8, 0);
     }
@@ -216,6 +223,11 @@ public final class CatalogActivity extends PanelumeActivity {
             if(row!=null) chooseRelease(row);
         });
         Ui.add(page,openingAlternatives,Ui.FILL,Ui.WRAP);
+        openingOtherSources=Ui.button(this,getString(R.string.other_sources),false,()->{
+            CatalogSource.Episode episode=awaitingEpisode();
+            if(episode!=null) ChapterAlternatives.show(this,title,episode);
+        });
+        Ui.add(page,openingOtherSources,Ui.FILL,Ui.WRAP);
         openingDiagnostic=Ui.button(this,getString(R.string.download_share_diagnostic),false,()->{
             CatalogQueue.Job job=jobs.get(awaiting);
             if(job==null || job.state!=CatalogQueue.FAILED) return;
@@ -431,6 +443,7 @@ public final class CatalogActivity extends PanelumeActivity {
         openingAction.setVisibility(failedOpening ? View.VISIBLE : View.GONE);
         openingAlternatives.setVisibility(failedOpening && alternativeRow(episodes,awaiting)!=null?View.VISIBLE:View.GONE);
         openingDiagnostic.setVisibility(failedOpening?View.VISIBLE:View.GONE);
+        openingOtherSources.setVisibility(failedOpening?View.VISIBLE:View.GONE);
         openingCancel.setVisibility(activeOpening ? View.VISIBLE : View.GONE);
         if (activeOpening) {
             openingStatus.setText(getString(R.string.opening_status, label(this, opening.episode),

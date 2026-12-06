@@ -84,6 +84,10 @@ public final class DownloadsActivity extends PanelumeActivity {
     private void menu(View anchor, CatalogQueue.Job job) {
         PopupMenu menu = new PopupMenu(this, anchor);
         if (job.state == CatalogQueue.FAILED) {
+            menu.getMenu().add(R.string.other_sources).setOnMenuItemClickListener(v -> {
+                ChapterAlternatives.show(this,job.title,job.episode);
+                return true;
+            });
             menu.getMenu().add(R.string.download_share_diagnostic).setOnMenuItemClickListener(v -> {
                 android.content.Intent share=new android.content.Intent(android.content.Intent.ACTION_SEND)
                     .setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT,DownloadDiagnostic.report(this,job));

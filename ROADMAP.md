@@ -155,6 +155,10 @@ Panelume is an ad-free Android reader for manhwa, manga, manhua, webtoons and co
 
 - Package the merged integrity and failure recovery improvements with versionCode 26. Release and physical signed upgrade gates remain open.
 
+## Cross-source chapter discovery — candidate
+
+- Search the other integrated manga/manhwa providers concurrently from a failed chapter, failed download menu or long press in a chapter list. Match normalized exact title/known aliases and displayed chapter number; explicit confirmation, no automatic source switch, no merging of reading progress. WEBTOON episode IDs may differ from printed chapter numbers. Add an exact known title for My Life as a Loser 2 and a verified official Episode 3 browser link. Provide Manta, Tappytoon and GlobalComix as external catalogue destinations only, not native download adapters. Further native integrations require verified permitted public interfaces; no fabricated API or access-control bypass. Issue #34 remains open.
+
 ## Priorities
 
 | Stage | What readers can expect us to work on |
