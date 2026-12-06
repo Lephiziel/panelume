@@ -16,7 +16,18 @@ class CatalogHttp {
     private static final int TEXT_LIMIT = 8 * 1024 * 1024;
 
     String text(String address, String accept, Predicate<String> allowed) throws IOException {
-        try (Response response = open(address, accept, "", allowed);
+        return readText(open(address,accept,"",allowed));
+    }
+
+    // Public, read-only JSON lookup. POST redirects are deliberately refused.
+    String postJson(String address, String body, Predicate<String> allowed) throws IOException {
+        byte[] bytes=body.getBytes(StandardCharsets.UTF_8);
+        if(bytes.length>4096) throw new Fault(R.string.source_error);
+        return readText(openRequest(address,"application/json","",allowed,bytes));
+    }
+
+    private String readText(Response opened) throws IOException {
+        try (Response response = opened;
              ByteArrayOutputStream content = new ByteArrayOutputStream()) {
             if (response.length > TEXT_LIMIT) throw new Fault(R.string.source_error);
             byte[] buffer = new byte[16 * 1024];
@@ -31,6 +42,10 @@ class CatalogHttp {
     }
 
     Response open(String address, String accept, String referer, Predicate<String> allowed) throws IOException {
+        return openRequest(address,accept,referer,allowed,null);
+    }
+
+    private Response openRequest(String address,String accept,String referer,Predicate<String> allowed,byte[] body) throws IOException {
         URL url = check(address, allowed);
         for (int redirects = 0; redirects <= 4; redirects++) {
             if (Thread.currentThread().isInterrupted()) throw new Fault(R.string.operation_cancelled);
@@ -44,8 +59,16 @@ class CatalogHttp {
             if (!referer.isEmpty()) connection.setRequestProperty("Referer", referer);
             boolean ownsStream = false;
             try {
+                if(body!=null) {
+                    connection.setRequestMethod("POST");
+                    connection.setDoOutput(true);
+                    connection.setRequestProperty("Content-Type","application/json");
+                    connection.setFixedLengthStreamingMode(body.length);
+                    try(java.io.OutputStream out=connection.getOutputStream()) {out.write(body);}
+                }
                 int status = connection.getResponseCode();
                 if (status == 301 || status == 302 || status == 303 || status == 307 || status == 308) {
+                    if(body!=null) throw new Fault(R.string.bad_redirect);
                     String location = connection.getHeaderField("Location");
                     if (location == null) throw new Fault(R.string.bad_redirect);
                     url = check(new URL(url, location).toExternalForm(), allowed);
