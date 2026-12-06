@@ -52,5 +52,8 @@ public final class ChapterAlternativesTest {
         assertNull(matches.get(0).episode);
         assertFalse(ChapterAlternatives.sources("atsumaru").stream().anyMatch(s->s.id().equals("atsumaru")));
         assertTrue(ChapterAlternatives.publisherSearch(0,exact.name).contains("tapas.io"));
+        assertTrue(ChapterAlternatives.sources("atsumaru").stream().anyMatch(s->s.id().equals("mangakatana")));
+        assertTrue(ChapterAlternatives.sources("atsumaru").stream().anyMatch(s->s.id().equals("mangaball")));
+        assertFalse(ChapterAlternatives.sources("mangaball").stream().anyMatch(s->s.id().equals("mangaball")));
     }
 }
