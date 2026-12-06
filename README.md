@@ -68,6 +68,8 @@ Read **manhwa, manga, manhua, webtoons and other comics**. Search the available 
 | **MangaRead** | English catalogue and public chapter images. |
 | **MangaDex** | Manga, manhwa, manhua and other series with English chapters, with translation-group credits. |
 | **Atsumaru** | Additional English-language comic catalogue, public chapter lists and pages via JSON API. |
+| **MangaKatana** (experimental) | Native English catalogue, chapter lists and supported public reader pages; live validation pending. |
+| **MangaBall** (experimental) | Native English catalogue and chapter lists, alternate translations and supported public reader pages; live validation pending. |
 | **Internet Archive Comics** | Public-domain and openly licensed comics. |
 | **Pepper & Carrot** | Openly licensed fantasy webcomic by David Revoy. |
 | **xkcd** | Free English-language webcomic archive. |
