@@ -272,4 +272,16 @@
     <string name="download_stage_inspect">Проверка архива</string>
     <string name="download_stage_register">Сохранение в библиотеку</string>
     <string name="page_metadata_invalid">В данных главы отсутствуют страницы или есть противоречивые номера.</string>
+    <string name="chapter_other_sources">Найти главу в других источниках</string>
+    <string name="chapter_other_sources_hint">Удерживайте для поиска альтернатив</string>
+    <string name="chapter_alternative_title">%1$s · Глава %2$s</string>
+    <string name="chapter_alternative_note">Выберите результат. Нумерация и переводы могут отличаться; прогресс хранится отдельно.</string>
+    <string name="chapter_official_webtoon">WEBTOON · Глава %1$s (официальный сайт)</string>
+    <string name="chapter_source_searching">%1$s · Поиск…</string>
+    <string name="chapter_source_unavailable">%1$s · Поиск недоступен</string>
+    <string name="chapter_source_no_match">%1$s · Точное совпадение не найдено</string>
+    <string name="chapter_source_title_only">%1$s · %2$s — глава не подтверждена</string>
+    <string name="chapter_source_match">%1$s · %2$s — %3$s</string>
+    <string name="chapter_publisher_catalogs">Другие каталоги издателей (поиск в браузере)</string>
+    <string name="chapter_publisher_browser">Найти в %1$s через браузер</string>
 </resources>

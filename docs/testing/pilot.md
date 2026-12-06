@@ -118,3 +118,8 @@ When a chapter fails, use the catalogue's translation chooser to select an alter
 ## 0.3.10 preview candidate
 
 Install the signed preview over 0.3.9 without uninstalling. Check existing downloads and reading history, then retry the exact chapter 3 release; if it fails, choose another available translation or share the bounded diagnostic from the catalogue. Do not mark the original release fixed without a successful retest.
+
+
+## Cross-source chapter recovery (candidate)
+
+Fail an opening, then tap Find chapter in other sources; long press also works on chapter rows. Verify incremental source results, explicit selection and no automatic download, separate bookmarks, and cancellation on dismissal. My Life as a Loser 2 chapter 3 has an official WEBTOON browser link with episode_no=4 (premiere is episode 0); do not substitute the original series or episode_no=3. If a title exists but its chapter cannot be matched, show title-only results. Publisher search shortcuts open the browser and do not imply availability. Synthetic fixtures do not establish the live Atsumaru failure cause.
