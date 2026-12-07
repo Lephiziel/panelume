@@ -1,12 +1,12 @@
 # Changelog
 
-## 0.3.10 (candidate; not yet released)
+## 0.3.10 (preview)
 
 - Reject missing or contradictory Atsumaru page metadata instead of silently saving incomplete chapters; retain deterministic page order and identical duplicate handling.
 - Offer explicit translation alternatives and voluntary diagnostic sharing directly from a failed catalogue opening.
 - Add experimental native MangaKatana and MangaBall adapters with search, chapter enumeration and ordered page retrieval. Preserve separate English releases in MangaBall. Live server validation is outstanding.
 - Search matching titles and chapters across integrated sources on failure or long press, including the two new adapters. Publisher searches remain browser-only.
-- Version code 26; no new database migration. Synthetic regression tests passed for the changes on main. Candidate CI, original signing and physical retest remain required. Issue #34 is not confirmed fixed.
+- Version code 26; no new database migration. Synthetic regression tests passed for the changes on main. [Signed preview](https://github.com/Lephiziel/panelume/releases/tag/v0.3.10) published on 2026-12-06; build and API 28/35 runtime CI passed. Physical retest remains required. Issue #34 is not confirmed fixed.
 
 ## 0.3.9 (preview)
 
