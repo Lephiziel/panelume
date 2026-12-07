@@ -1,4 +1,4 @@
-# Additional native sources (candidate)
+# Additional native sources (0.3.10 experimental preview)
 
 Two independently implemented English catalogue adapters: MangaKatana and MangaBall. Both join the regular source registry, with search, stable per-source series/chapter identities, ordered page URLs and the existing download/CBZ reader path. MangaBall preserves multiple English scanlation releases in one numbered chapter row.
 
@@ -8,4 +8,4 @@ Protocol references inspected for interoperability:
 
 No imported extension code, cookies, account tokens, script execution, proxy service, automatic mirror switching or access-control workarounds. The public read-only MangaBall JSON POST uses the same bounded HTTPS transport, rejects POST redirects and retains ordinary HTTP failure classification. Only known source/CDN hosts are accepted. MangaKatana recognizes plain reader string arrays and its own domain/subdomains; unsupported external CDN hosts or changed reader formats are refused pending independent verification. Neither source has been live-certified in Panelume yet.
 
-Fixture tests exercise title search, numeric ordering, exact release selection, English filtering, page order, and rejection of off-site URLs and executable expressions. Before claiming live support: check an accessible title's search, feed, page metadata, one authorized public page and ordinary reader operation, separately on each source. Do not retry around an HTTP 403 or access gate. Both source IDs are included in cross-source discovery in the release integration PR. Existing source IDs, databases, archives and bookmarks must remain unchanged.
+Fixture tests exercise title search, numeric ordering, exact release selection, English filtering, page order, and rejection of off-site URLs and executable expressions. Before claiming live support: check an accessible title's search, feed, page metadata, one authorized public page and ordinary reader operation, separately on each source. Do not retry around an HTTP 403 or access gate. Both source IDs are included in cross-source discovery in the published 0.3.10 preview. Existing source IDs, databases, archives and bookmarks must remain unchanged.
