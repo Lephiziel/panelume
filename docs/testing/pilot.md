@@ -123,3 +123,7 @@ Install the signed preview over 0.3.9 without uninstalling. Check existing downl
 ## Cross-source chapter recovery (candidate)
 
 Fail an opening, then tap Find chapter in other sources; long press also works on chapter rows. Verify incremental source results, explicit selection and no automatic download, separate bookmarks, and cancellation on dismissal. My Life as a Loser 2 chapter 3 has an official WEBTOON browser link with episode_no=4 (premiere is episode 0); do not substitute the original series or episode_no=3. If a title exists but its chapter cannot be matched, show title-only results. Publisher search shortcuts open the browser and do not imply availability. Synthetic fixtures do not establish the live Atsumaru failure cause.
+
+## Atsumaru order hotfix (0.3.11 candidate)
+
+Install over 0.3.10. Retest a newly downloaded affected chapter (19 or later) against the same translation on the website. For previously downloaded chapters, use Offline storage to remove only affected archives, not the library record, and download again. The old order cannot be recovered from numbered archive filenames alone. The existing safeguard refuses to inherit a bookmark if the page count changed. Verify the chapter sequence, panel joins at image boundaries, reopening and progress; report exact title and release if the defect persists. Synthetic tests do not establish the live chapter response.

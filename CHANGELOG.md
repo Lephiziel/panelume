@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.11 (candidate; not yet released)
+
+- Fix a reader-order mismatch in Atsumaru: respect the source's supplied `readChapter.pages` array instead of sorting or deduplicating by the optional `number` field. Preserve every position, validate images and retain the existing HTTPS allowlist.
+- Regression fixtures cover shuffled/repeated/missing metadata and the CBZ-to-Android tile pipeline using synthetic colored vertical slices. The reported chapter 19+ display defect still needs a device retest.
+- Existing downloaded archives retain their old byte order. Remove only the affected offline files using Offline storage, then download again after upgrading. Reading history stays; the existing changed-page-count guard remains in effect. Do not remove the whole library.
+- Version code 27; no new DB migration.
+
 ## 0.3.10 (preview)
 
 - Reject missing or contradictory Atsumaru page metadata instead of silently saving incomplete chapters; retain deterministic page order and identical duplicate handling.

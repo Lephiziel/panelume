@@ -164,6 +164,10 @@ Panelume is an ad-free Android reader for manhwa, manga, manhua, webtoons and co
 
 - MangaKatana and MangaBall join the native catalogue and existing download path. Include both in alternative discovery and check registry membership in tests. Live catalogue/feed/page availability remains unverified; see [validation checklist](docs/testing/additional-sources.md). Never conflate browser publisher searches with native integrations.
 
+## Atsumaru vertical chapter order — hotfix candidate
+
+- Owner reported scrambled panels starting from chapter 19 while the website displays correctly (2026-12-07). The old parser reorders the array by optional numeric metadata and drops duplicate indices. The current public reader integration in Keiyoushi enumerates array positions instead: https://github.com/keiyoushi/extensions-source/tree/main/src/en/atsumaru. Preserve API sequence without executing scripts or modifying image content. Validate with synthetic parser and Android archive/tile fixtures. Existing archives must be refreshed explicitly; device reproduction remains unconfirmed. Prioritize this hotfix over new integrations.
+
 ## Priorities
 
 | Stage | What readers can expect us to work on |

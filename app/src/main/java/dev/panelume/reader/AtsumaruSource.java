@@ -217,9 +217,13 @@ final class AtsumaruSource implements CatalogSource {
     List<String> pageLinks(String body) throws IOException {
         try {
             JSONArray pages = new JSONObject(body).getJSONObject("readChapter").getJSONArray("pages");
-            Map<Integer, String> indexed = new LinkedHashMap<>();
-            Boolean numbered=null;
-            for (int i = 0; i < pages.length(); i++) {
+            // The public reader consumes the pages array in its supplied order.
+            // number is metadata, not a reliable global position: sorting or using
+            // it as a map key can reorder slices of a vertical comic or lose pages.
+            // Preserve every array position, including repeated URLs.
+            if (pages.length()>6000) throw new Fault(R.string.page_limit,6000);
+            List<String> links=new ArrayList<>(pages.length());
+            for(int i=0;i<pages.length();i++) {
                 JSONObject page=pages.optJSONObject(i);
                 if(page==null) throw new Fault(R.string.page_metadata_invalid);
                 Object raw=page.opt("image");
@@ -227,27 +231,8 @@ final class AtsumaruSource implements CatalogSource {
                 String image=asset((String)raw,false);
                 if(image.isEmpty()) throw new Fault(R.string.page_metadata_invalid);
                 CatalogHttp.check(image,this::imageHost);
-                boolean hasNumber=!page.isNull("number");
-                if(numbered==null) numbered=hasNumber;
-                else if(numbered!=hasNumber) throw new Fault(R.string.page_metadata_invalid);
-                int number=i;
-                if(hasNumber) {
-                    try {
-                        number=new BigDecimal(page.getString("number")).intValueExact();
-                        if(number<0) throw new ArithmeticException("negative");
-                    } catch(NumberFormatException | ArithmeticException invalid) {
-                        throw new Fault(R.string.page_metadata_invalid);
-                    }
-                }
-                // Do not silently drop a different image assigned to an existing index.
-                String previous=indexed.putIfAbsent(number,image);
-                if(previous!=null && !previous.equals(image))
-                    throw new Fault(R.string.page_metadata_invalid);
+                links.add(image);
             }
-            List<Integer> indices = new ArrayList<>(indexed.keySet());
-            Collections.sort(indices);
-            List<String> links = new ArrayList<>();
-            for (Integer index : indices) links.add(indexed.get(index));
             if (links.isEmpty()) throw new Fault(R.string.access_required);
             return links;
         } catch (JSONException e) {
