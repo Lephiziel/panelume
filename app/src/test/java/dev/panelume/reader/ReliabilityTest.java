@@ -90,23 +90,23 @@ public final class ReliabilityTest {
         List<CatalogSource.Episode> episodes = source.chapterList("{\"chapters\":[{\"id\":\"aa\",\"number\":10},{\"id\":\"bb\",\"number\":2.5},{\"id\":\"bb\",\"number\":2.5}]}", "demo");
         assertEquals(2, episodes.size()); assertEquals("2.5", episodes.get(0).number);
         List<String> pages = source.pageLinks("{\"readChapter\":{\"pages\":[{\"number\":2,\"image\":\"two.jpg\"},{\"number\":1,\"image\":\"one.jpg\"}]}}");
-        assertTrue(pages.get(0).endsWith("one.jpg"));
+        assertTrue(pages.get(0).endsWith("two.jpg"));
+        assertTrue(pages.get(1).endsWith("one.jpg"));
     }
 
-    @Test public void atsumaruPageMetadataNeverSilentlyDropsConflictingImages() throws Exception {
+    @Test public void atsumaruPreservesReaderArrayOrderDespiteNumberMetadata() throws Exception {
         AtsumaruSource source=new AtsumaruSource(new FixtureHttp());
         String prefix="{\"readChapter\":{\"pages\":[", suffix="]}}";
         assertEquals(Arrays.asList("https://cdn.atsu.moe/a.jpg","https://cdn.atsu.moe/b.jpg"),
             source.pageLinks(prefix+"{\"image\":\"a.jpg\"},{\"image\":\"b.jpg\"}"+suffix));
-        assertEquals(Arrays.asList("https://cdn.atsu.moe/a.jpg","https://cdn.atsu.moe/b.jpg"),
-            source.pageLinks(prefix+"{\"number\":2,\"image\":\"b.jpg\"},{\"number\":1,\"image\":\"a.jpg\"}"+suffix));
+        assertEquals(Arrays.asList("https://cdn.atsu.moe/a.jpg","https://cdn.atsu.moe/b.jpg","https://cdn.atsu.moe/c.jpg"),
+            source.pageLinks(prefix+"{\"number\":19,\"image\":\"a.jpg\"},{\"number\":2,\"image\":\"b.jpg\"},{\"number\":19,\"image\":\"c.jpg\"}"+suffix));
+        assertEquals(Arrays.asList("https://cdn.atsu.moe/a.jpg","https://cdn.atsu.moe/a.jpg","https://cdn.atsu.moe/b.jpg"),
+            source.pageLinks(prefix+"{\"number\":1,\"image\":\"a.jpg\"},{\"number\":1,\"image\":\"a.jpg\"},{\"image\":\"b.jpg\"}"+suffix));
         assertEquals(Collections.singletonList("https://cdn.atsu.moe/a.jpg"),
-            source.pageLinks(prefix+"{\"number\":1,\"image\":\"a.jpg\"},{\"number\":1,\"image\":\"a.jpg\"}"+suffix));
+            source.pageLinks(prefix+"{\"number\":1.5,\"image\":\"a.jpg\"}"+suffix));
         for(String invalid:Arrays.asList(
-            "{\"number\":1,\"image\":\"a.jpg\"},{\"number\":1,\"image\":\"b.jpg\"}",
-            "{\"number\":1,\"image\":\"a.jpg\"},{\"image\":\"b.jpg\"}",
             "{\"number\":1,\"image\":\"a.jpg\"},{\"number\":2}",
-            "{\"number\":1.5,\"image\":\"a.jpg\"}",
             "{\"image\":null}",
             "null")) {
             try {

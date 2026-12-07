@@ -312,6 +312,51 @@ public final class RuntimeRegressionTest {
         }
     }
 
+    @Test public void atsumaruVerticalSlicesRetainArraySequenceThroughArchiveAndTiles() throws Exception {
+        // Deliberately non-monotonic, repeated and missing number fields.
+        String body="{\"readChapter\":{\"pages\":[{\"number\":19,\"image\":\"first.png\"},"
+            +"{\"number\":2,\"image\":\"second.png\"},{\"number\":19,\"image\":\"third.png\"},"
+            +"{\"image\":\"fourth.png\"}]}}";
+        java.util.List<String> urls=new AtsumaruSource(new CatalogHttp()).pageLinks(body);
+        assertEquals(4,urls.size());
+        File file=File.createTempFile("atsu-sequence-",".cbz",context().getCacheDir());
+        try {
+            // Same numeric filename convention as DownloadService. Each simulated
+            // image has distinct colors at the top and bottom; test both ends.
+            try(ZipOutputStream zip=new ZipOutputStream(new FileOutputStream(file))) {
+                for(int i=0;i<urls.size();i++) {
+                    String url=urls.get(i);
+                    int c=url.endsWith("first.png")?Color.RED:url.endsWith("second.png")?Color.GREEN:
+                        url.endsWith("third.png")?Color.BLUE:Color.YELLOW;
+                    Bitmap bitmap=Bitmap.createBitmap(240,800,Bitmap.Config.ARGB_8888);
+                    try {
+                        bitmap.eraseColor(c);
+                        android.graphics.Canvas canvas=new android.graphics.Canvas(bitmap);
+                        android.graphics.Paint paint=new android.graphics.Paint();
+                        paint.setColor(Color.MAGENTA);
+                        canvas.drawRect(0,640,240,800,paint);
+                        zip.putNextEntry(new ZipEntry(String.format(java.util.Locale.ROOT,"%05d.png",i+1)));
+                        assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG,100,zip));
+                        zip.closeEntry();
+                    } finally {bitmap.recycle();}
+                }
+            }
+            try(MangaDocument doc=MangaDocument.open(file,"cbz")) {
+                assertEquals(4,doc.pages.length);
+                int[] expected={Color.RED,Color.GREEN,Color.BLUE,Color.YELLOW};
+                for(int i=0;i<expected.length;i++) {
+                    assertTile(doc,i,expected[i]);
+                    Bitmap bottom=doc.tile(i,120,320,80);
+                    try {assertEquals(Color.MAGENTA,bottom.getPixel(60,40));}
+                    finally {bottom.recycle();}
+                }
+                // Revisit a non-adjacent page after decoder switches.
+                assertTile(doc,0,Color.RED);
+                assertTile(doc,2,Color.BLUE);
+            }
+        } finally {file.delete();}
+    }
+
     @Test public void actualCbzRenderAndPersistentIndex() throws Exception {
         try(Fixture fixture=new Fixture()) {
             ShelfDb.Chapter chapter=addCbz(fixture);
