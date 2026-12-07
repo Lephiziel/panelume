@@ -1,0 +1,87 @@
+name: Publish verified 0.3.11 preview
+on:
+  push:
+    branches: [release/publish-v0.3.11]
+permissions:
+  contents: read
+  actions: read
+concurrency: panelume-publish-v0.3.11
+jobs:
+  publish:
+    if: github.repository == 'Lephiziel/panelume'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_SHA: 9edf0090990f7e84785ed3e679ac89439e22a425
+      INPUT_SHA: 8c450888ec7f978cec9f1de297a86bfc9b56d59166551b4c2a9560f6a3feb152
+      SIGNED_SHA: 395f5a8e0b319c4abf97595ccbcc38c39fb256b88f923973e11e4016f9b43d2a
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Confirm reviewed source and successful main runs
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$SOURCE_SHA" origin/main
+          for run in 47830282544 47830282728; do
+            timeout 480 gh run watch "$run" --repo "$GITHUB_REPOSITORY" --exit-status --interval 10
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg sha "$SOURCE_SHA" '.head_sha == $sha and .head_branch == "main" and .event == "push" and .conclusion == "success"'
+          done
+          gh run download 47830282544 --repo "$GITHUB_REPOSITORY" --name "panelume-unsigned-release-input-$SOURCE_SHA" --dir out/input
+          test "$(cat out/input/SOURCE_COMMIT.txt)" = "$SOURCE_SHA"
+          (cd out/input && sha256sum -c SHA256SUMS.txt)
+          printf '%s  %s\n' "$INPUT_SHA" out/input/Panelume-unsigned.apk | sha256sum -c -
+      - name: Reconstruct locally signed APK from public binary delta
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, json, os, pathlib, zlib
+          a=pathlib.Path("out/input/Panelume-unsigned.apk").read_bytes()
+          d=json.loads(zlib.decompress(base64.b64decode(pathlib.Path("release-delivery/v0.3.11.delta.b64").read_text().strip(), validate=True)))
+          assert hashlib.sha256(a).hexdigest()==d["input_sha256"]==os.environ["INPUT_SHA"]
+          result=bytearray()
+          for op in d["ops"]:
+              if op[0]=="copy":
+                  assert 0<=op[1]<=len(a) and 0<=op[2]<=len(a)-op[1]
+                  result.extend(a[op[1]:op[1]+op[2]])
+              elif op[0]=="data":
+                  result.extend(base64.b64decode(op[1], validate=True))
+              else:
+                  raise ValueError("unknown delta operation")
+              assert len(result)<=1000000
+          assert hashlib.sha256(result).hexdigest()==d["signed_sha256"]==os.environ["SIGNED_SHA"]
+          pathlib.Path("out/Panelume-0.3.11.apk").write_bytes(result)
+          PY
+      - name: Verify original certificate, schemes and package metadata
+        run: |
+          set -euo pipefail
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          (set +o pipefail; yes | "$sdkmanager" --licenses >/dev/null)
+          "$sdkmanager" "build-tools;35.0.0"
+          git show "$SOURCE_SHA:tools/verify-release-apk.sh" > out/verify-release-apk.sh
+          bash out/verify-release-apk.sh out/Panelume-0.3.11.apk 27 0.3.11
+          cp out/Panelume-0.3.11.apk out/Panelume.apk
+          (cd out && sha256sum Panelume-0.3.11.apk Panelume.apk > SHA256SUMS.txt)
+      - name: Publish new preview without replacing stable or existing release
+        run: |
+          set -euo pipefail
+          if gh release view v0.3.11 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite." >&2
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin refs/tags/v0.3.11; then
+            echo "Tag already exists; refusing to overwrite." >&2
+            exit 1
+          else
+            test "$?" = 2
+          fi
+          gh release create v0.3.11 out/Panelume-0.3.11.apk out/Panelume.apk out/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --prerelease --latest=false --title "Panelume 0.3.11 (preview)" --notes-file release-delivery/v0.3.11.md
+          gh release view v0.3.11 --repo "$GITHUB_REPOSITORY" --json isPrerelease,tagName,url,assets
