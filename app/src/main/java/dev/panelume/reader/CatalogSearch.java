@@ -46,6 +46,8 @@ final class CatalogSearch extends LinearLayout {
     private final Runnable debounced = () -> fetch(false);
     private final EditText query;
     private final LinearLayout sourceTabs;
+    private List<CatalogSource> activeSources;
+    private TextView sourceSettings;
     private final FrameLayout body;
     private final LinearLayout notices;
     private final TextView status;
@@ -60,6 +62,7 @@ final class CatalogSearch extends LinearLayout {
     CatalogSearch(MainActivity activity, String previous) {
         super(activity);
         this.activity = activity;
+        activeSources=Prefs.discoverySources(activity);
         setOrientation(VERTICAL);
         setFocusableInTouchMode(true);
 
@@ -95,6 +98,8 @@ final class CatalogSearch extends LinearLayout {
         sourceStrip.addView(sourceTabs, new FrameLayout.LayoutParams(Ui.WRAP, Ui.WRAP));
         Ui.add(heading, sourceStrip, Ui.FILL, Ui.WRAP);
         sourceButtons();
+        sourceSettings=Ui.button(activity,sourceSettingsLabel(),false,this::manageSources);
+        Ui.add(heading,sourceSettings,Ui.FILL,Ui.WRAP);
         Ui.gap(heading, 10);
         status = Ui.label(activity, "", 12, Ui.MUTED);
         Ui.add(heading, status, Ui.FILL, Ui.WRAP);
@@ -152,10 +157,64 @@ final class CatalogSearch extends LinearLayout {
 
     String query() { return query.getText().toString(); }
 
+    private String sourceSettingsLabel() {
+        return activity.getString(R.string.manage_discovery_sources_count,activeSources.size(),CatalogSource.SOURCES.size());
+    }
+
+    private void manageSources() {
+        if(closed) return;
+        List<CatalogSource> all=CatalogSource.SOURCES;
+        Set<String> selected=new HashSet<>();
+        for(CatalogSource source:activeSources) selected.add(source.id());
+        CharSequence[] labels=new CharSequence[all.size()];
+        boolean[] checked=new boolean[all.size()];
+        for(int i=0;i<all.size();i++) {
+            labels[i]=all.get(i).name();
+            checked[i]=selected.contains(all.get(i).id());
+        }
+        AlertDialog dialog=new AlertDialog.Builder(activity)
+            .setTitle(R.string.manage_discovery_sources)
+            .setMultiChoiceItems(labels,checked,(d,index,enabled)->{
+                String id=all.get(index).id();
+                if(enabled) selected.add(id); else selected.remove(id);
+            })
+            .setNegativeButton(R.string.cancel,null)
+            .setNeutralButton(R.string.all,(d,w)->{
+                Set<String> every=new HashSet<>();
+                for(CatalogSource source:all) every.add(source.id());
+                applySources(every);
+            })
+            .setPositiveButton(R.string.save,null).create();
+        dialog.setOnShowListener(d->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            if(selected.isEmpty()) {
+                android.widget.Toast.makeText(activity,R.string.manage_discovery_sources_empty,android.widget.Toast.LENGTH_SHORT).show();
+                return;
+            }
+            applySources(selected);
+            dialog.dismiss();
+        }));
+        dialog.show();
+    }
+
+    private void applySources(Set<String> enabled) {
+        if(closed||!Prefs.discoverySources(activity,enabled)) return;
+        main.removeCallbacks(debounced);
+        cancel();
+        activeSources=Prefs.discoverySources(activity);
+        if(!enabled.contains(filter)) filter="";
+        lastQuery="";
+        results.clear();
+        failures.clear();
+        sourceButtons();
+        sourceSettings.setText(sourceSettingsLabel());
+        render();
+        fetch(false);
+    }
+
     private void sourceButtons() {
         sourceTabs.removeAllViews();
         sourceButton("", activity.getString(R.string.all));
-        for (CatalogSource source : CatalogSource.SOURCES) {
+        for (CatalogSource source : activeSources) {
             Ui.spacer(sourceTabs, 7);
             sourceButton(source.id(), source.name());
         }
@@ -189,7 +248,7 @@ final class CatalogSearch extends LinearLayout {
         Prefs.lastSearch(activity, term);
         results.clear();
         failures.clear();
-        for (CatalogSource source : CatalogSource.SOURCES) launch(source, term);
+        for (CatalogSource source : activeSources) launch(source, term);
         render();
     }
 
@@ -227,7 +286,7 @@ final class CatalogSearch extends LinearLayout {
 
     private void retryFailures() {
         if (closed || !query().trim().equals(lastQuery)) return;
-        for (CatalogSource source : CatalogSource.SOURCES) {
+        for (CatalogSource source : activeSources) {
             if (!failures.containsKey(source.id()) || pending.contains(source.id())) continue;
             failures.remove(source.id());
             launch(source, lastQuery);
@@ -256,7 +315,7 @@ final class CatalogSearch extends LinearLayout {
 
     private void render() {
         visible.clear();
-        for (CatalogSource source : CatalogSource.SOURCES) {
+        for (CatalogSource source : activeSources) {
             if (!filter.isEmpty() && !filter.equals(source.id())) continue;
             List<CatalogSource.Title> hits = results.get(source.id());
             if (hits != null) visible.addAll(hits);
@@ -265,7 +324,7 @@ final class CatalogSearch extends LinearLayout {
             : isSearching() ? activity.getString(R.string.searching) : "";
         if (!lastQuery.isEmpty() && !pending.isEmpty()) {
             String progress = activity.getString(R.string.search_source_progress,
-                CatalogSource.SOURCES.size() - pending.size(), CatalogSource.SOURCES.size());
+                activeSources.size() - pending.size(), activeSources.size());
             notice = notice.isEmpty() ? progress : notice + " · " + progress;
         }
         status.setText(notice);

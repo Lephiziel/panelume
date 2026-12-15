@@ -1,11 +1,11 @@
 # Changelog
 
-## 0.3.11 (candidate; not yet released)
+## 0.3.11 (preview)
 
 - Fix a reader-order mismatch in Atsumaru: respect the source's supplied `readChapter.pages` array instead of sorting or deduplicating by the optional `number` field. Preserve every position, validate images and retain the existing HTTPS allowlist.
-- Regression fixtures cover shuffled/repeated/missing metadata and the CBZ-to-Android tile pipeline using synthetic colored vertical slices. The reported chapter 19+ display defect still needs a device retest.
+- Regression fixtures cover shuffled/repeated/missing metadata and the CBZ-to-Android tile pipeline using synthetic colored vertical slices. The owner confirmed that the chapters now display correctly (2026-12-15).
 - Existing downloaded archives retain their old byte order. Remove only the affected offline files using Offline storage, then download again after upgrading. Reading history stays; the existing changed-page-count guard remains in effect. Do not remove the whole library.
-- Version code 27; no new DB migration.
+- Version code 27; no new DB migration. [Signed preview](https://github.com/Lephiziel/panelume/releases/tag/v0.3.11) published from `9edf0090990f7e84785ed3e679ac89439e22a425`; main build/runtime and publication checks passed.
 
 ## 0.3.10 (preview)
 

@@ -282,4 +282,7 @@
     <string name="chapter_source_match">%1$s · %2$s — %3$s</string>
     <string name="chapter_publisher_catalogs">More publisher catalogs (browser search)</string>
     <string name="chapter_publisher_browser">Search %1$s in browser</string>
+    <string name="manage_discovery_sources">Search sources</string>
+    <string name="manage_discovery_sources_count">Search sources · %1$d/%2$d enabled</string>
+    <string name="manage_discovery_sources_empty">Keep at least one source enabled.</string>
 </resources>

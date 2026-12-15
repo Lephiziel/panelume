@@ -40,10 +40,16 @@ final class ChapterAlternatives {
     }
 
     static List<CatalogSource> sources(String current) {
+        return sources(current,CatalogSource.SOURCES);
+    }
+
+    static List<CatalogSource> sources(String current,List<CatalogSource> enabled) {
         List<CatalogSource> sources=new ArrayList<>();
+        java.util.Set<String> ids=new java.util.HashSet<>();
+        for(CatalogSource source:enabled) ids.add(source.id());
         for(String id:new String[]{"webtoon","mangadex","atsumaru","weebcentral","mangaread","mangakatana","mangaball"}) {
             CatalogSource source=CatalogSource.named(id);
-            if(source!=null && !current.equals(id)) sources.add(source);
+            if(source!=null && !current.equals(id) && ids.contains(id)) sources.add(source);
         }
         return sources;
     }
