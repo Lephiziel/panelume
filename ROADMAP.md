@@ -168,9 +168,13 @@ Panelume is an ad-free Android reader for manhwa, manga, manhua, webtoons and co
 
 - Owner reported scrambled panels starting from chapter 19 while the website displays correctly (2026-12-07). The old parser reorders the array by optional numeric metadata and drops duplicate indices. The current public reader integration in Keiyoushi enumerates array positions instead: https://github.com/keiyoushi/extensions-source/tree/main/src/en/atsumaru. Preserve API sequence without executing scripts or modifying image content. Validate with synthetic parser and Android archive/tile fixtures. Existing archives must be refreshed explicitly. The signed 0.3.11 preview passed main build/runtime/publication checks; on 2026-12-15 the owner reported that the chapters are now fine. This confirms the reported display symptom is resolved for the owner, not all other live-provider or upgrade cases.
 
-## Discovery source controls — candidate
+## Discovery source controls — merged
 
 - Add a persistent, device-local enabled-source selection for catalogue and alternative discovery. Default all providers enabled; require at least one. Disabling a discovery provider does not unregister it or alter its saved titles, download queue, next-chapter navigation or archives. New providers remain enabled by default. Test preference recovery and alternative search filtering. No DB or portable backup migration.
+
+## 0.3.12 preview candidate
+
+- Package the merged discovery-source selection with versionCode 28. Verify exact main CI and original signing certificate before publication. Source-selection UI and other physical tests remain outstanding.
 
 ## Priorities
 

@@ -136,3 +136,7 @@ The owner reports that chapters now display correctly after the 0.3.11 hotfix. T
 ## Discovery source controls (candidate)
 
 Disable two providers in Search sources and rerun a query: only enabled providers should be requested and visible, with matching progress counts. Verify cancel leaves settings unchanged, All restores defaults, an empty selection is refused, settings persist across app restarts, and a disabled provider remains usable from an existing saved title. Check alternative discovery excludes disabled providers. No archive or history changes.
+
+## 0.3.12 preview candidate
+
+Install over 0.3.11 without uninstalling. Verify source controls, selection persistence, existing library access and alternative discovery. This candidate changes no database schema or saved archive order.
