@@ -164,15 +164,19 @@ Panelume is an ad-free Android reader for manhwa, manga, manhua, webtoons and co
 
 - MangaKatana and MangaBall join the native catalogue and existing download path. Include both in alternative discovery and check registry membership in tests. Live catalogue/feed/page availability remains unverified; see [validation checklist](docs/testing/additional-sources.md). Never conflate browser publisher searches with native integrations.
 
-## Atsumaru vertical chapter order — hotfix candidate
+## Atsumaru vertical chapter order — released
 
-- Owner reported scrambled panels starting from chapter 19 while the website displays correctly (2026-12-07). The old parser reorders the array by optional numeric metadata and drops duplicate indices. The current public reader integration in Keiyoushi enumerates array positions instead: https://github.com/keiyoushi/extensions-source/tree/main/src/en/atsumaru. Preserve API sequence without executing scripts or modifying image content. Validate with synthetic parser and Android archive/tile fixtures. Existing archives must be refreshed explicitly; device reproduction remains unconfirmed. Prioritize this hotfix over new integrations.
+- Owner reported scrambled panels starting from chapter 19 while the website displays correctly (2026-12-07). The old parser reorders the array by optional numeric metadata and drops duplicate indices. The current public reader integration in Keiyoushi enumerates array positions instead: https://github.com/keiyoushi/extensions-source/tree/main/src/en/atsumaru. Preserve API sequence without executing scripts or modifying image content. Validate with synthetic parser and Android archive/tile fixtures. Existing archives must be refreshed explicitly. The signed 0.3.11 preview passed main build/runtime/publication checks; on 2026-12-15 the owner reported that the chapters are now fine. This confirms the reported display symptom is resolved for the owner, not all other live-provider or upgrade cases.
+
+## Discovery source controls — candidate
+
+- Add a persistent, device-local enabled-source selection for catalogue and alternative discovery. Default all providers enabled; require at least one. Disabling a discovery provider does not unregister it or alter its saved titles, download queue, next-chapter navigation or archives. New providers remain enabled by default. Test preference recovery and alternative search filtering. No DB or portable backup migration.
 
 ## Priorities
 
 | Stage | What readers can expect us to work on |
 | :-- | :-- |
-| **Now** | P0: re-test next-chapter preparation, Atsumaru translation selection and saved progress on 0.3.10; extend physical-device coverage beyond the initial OnePlus 10 Pro checks, especially signed upgrades, offline reading and interrupted downloads. |
+| **Now** | P0: re-test next-chapter preparation, Atsumaru translation selection and saved progress on 0.3.11; extend physical-device coverage beyond the initial OnePlus 10 Pro checks, especially signed upgrades, offline reading and interrupted downloads. |
 | **Next** | Collect pilot first-panel latency, live catalogue availability and next-chapter preparation results. Decide whether online streaming is justified only after measuring the current download-to-first-panel path. |
 | **After that** | Complete physical-device verification of portable library restore (0.2.10–0.2.11 previews) and offline storage eviction/restore (0.2.12–0.2.13 previews); fix any recovery regressions before promoting a newer stable release. |
 | **Exploring** | A right-to-left page mode for manga, faster online chapter opening and better ways to move between chapters. |

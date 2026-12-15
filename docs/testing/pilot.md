@@ -127,3 +127,12 @@ Fail an opening, then tap Find chapter in other sources; long press also works o
 ## Atsumaru order hotfix (0.3.11 candidate)
 
 Install over 0.3.10. Retest a newly downloaded affected chapter (19 or later) against the same translation on the website. For previously downloaded chapters, use Offline storage to remove only affected archives, not the library record, and download again. The old order cannot be recovered from numbered archive filenames alone. The existing safeguard refuses to inherit a bookmark if the page count changed. Verify the chapter sequence, panel joins at image boundaries, reopening and progress; report exact title and release if the defect persists. Synthetic tests do not establish the live chapter response.
+
+
+## Owner retest (2026-12-15)
+
+The owner reports that chapters now display correctly after the 0.3.11 hotfix. Treat the reported scrambled-panel symptom as resolved for the owner; no additional claims about other releases, storage migrations or the specific chapter 3 download error.
+
+## Discovery source controls (candidate)
+
+Disable two providers in Search sources and rerun a query: only enabled providers should be requested and visible, with matching progress counts. Verify cancel leaves settings unchanged, All restores defaults, an empty selection is refused, settings persist across app restarts, and a disabled provider remains usable from an existing saved title. Check alternative discovery excludes disabled providers. No archive or history changes.

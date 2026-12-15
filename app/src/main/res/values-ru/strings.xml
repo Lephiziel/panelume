@@ -284,4 +284,7 @@
     <string name="chapter_source_match">%1$s · %2$s — %3$s</string>
     <string name="chapter_publisher_catalogs">Другие каталоги издателей (поиск в браузере)</string>
     <string name="chapter_publisher_browser">Найти в %1$s через браузер</string>
+    <string name="manage_discovery_sources">Источники поиска</string>
+    <string name="manage_discovery_sources_count">Источники поиска · %1$d из %2$d</string>
+    <string name="manage_discovery_sources_empty">Оставьте хотя бы один источник.</string>
 </resources>

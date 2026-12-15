@@ -72,6 +72,26 @@ final class Prefs {
         edit.apply();
     }
 
+    // Discovery-only preferences. Disabled providers remain registered so
+    // previously saved titles, downloads and next-chapter navigation still work.
+    static java.util.List<CatalogSource> discoverySources(Context context) {
+        java.util.Set<String> disabled=values(context).getStringSet("discovery_disabled_sources",java.util.Collections.emptySet());
+        java.util.List<CatalogSource> enabled=new java.util.ArrayList<>();
+        for(CatalogSource source:CatalogSource.SOURCES)
+            if(!disabled.contains(source.id())) enabled.add(source);
+        // Recover safely from an obsolete/corrupt all-disabled preference.
+        return enabled.isEmpty()?new java.util.ArrayList<>(CatalogSource.SOURCES):enabled;
+    }
+
+    static boolean discoverySources(Context context,java.util.Set<String> enabled) {
+        java.util.Set<String> disabled=new java.util.HashSet<>();
+        for(CatalogSource source:CatalogSource.SOURCES)
+            if(!enabled.contains(source.id())) disabled.add(source.id());
+        if(disabled.size()==CatalogSource.SOURCES.size()) return false;
+        values(context).edit().putStringSet("discovery_disabled_sources",disabled).apply();
+        return true;
+    }
+
     static boolean prepareNext(Context context) {
         return values(context).getBoolean("prepare_next",false);
     }

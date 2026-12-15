@@ -523,7 +523,7 @@ public final class CatalogActivity extends PanelumeActivity {
                 external(this,CatalogSource.named("webtoon"),official);
             }),Ui.FILL,Ui.WRAP);
         }
-        for(CatalogSource other:ChapterAlternatives.sources(title.provider)) {
+        for(CatalogSource other:ChapterAlternatives.sources(title.provider,Prefs.discoverySources(this))) {
             Ui.gap(content,8);
             LinearLayout section=Ui.column(this);
             Ui.add(content,section,Ui.FILL,Ui.WRAP);
