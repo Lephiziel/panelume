@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.12 (candidate; not yet released)
+
+- Manage enabled catalogues from search; search and alternative discovery use the selected providers. All sources are enabled by default, selection persists locally, and at least one must remain enabled.
+- Disabled discovery sources remain registered: existing downloads, library, reading progress and next-chapter navigation are unaffected. No database or portable backup migration.
+- Version code 28. Source-selection fixtures and API 28/35 runtime checks passed on PR #49; release CI, signing and physical validation remain required.
+
 ## 0.3.11 (preview)
 
 - Fix a reader-order mismatch in Atsumaru: respect the source's supplied `readChapter.pages` array instead of sorting or deduplicating by the optional `number` field. Preserve every position, validate images and retain the existing HTTPS allowlist.
